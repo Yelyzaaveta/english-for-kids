@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Match — School words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/school.css">
+<style>.match { grid-template-columns: 1fr 1fr; }</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Word <span class="accent">Match</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task">Match the word and the translation. <span class="ua">Натисни слово, потім переклад.</span></p>
+  <div id="board" style="margin-top:14px"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/school.js"></script>
+<script>
+  // 3 rounds x 5 words = all 15 words
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => {
+      const all = shuffle(SCHOOL_WORDS);
+      return [0, 5, 10].map(i => all.slice(i, i + 5).map(w => ({
+        left: w.en, right: w.ua, msg: `${w.en} — ${w.ua}`, say: w.en,
+      })));
+    },
+    render(pairs, g) {
+      matchBoard(document.getElementById("board"), pairs, g);
+    },
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+/* Extra styles for the school/ block (on top of common.css + house.css) */
+.photo.emo.numpic { font-weight: 800; color: var(--yellow); font-family: "Rubik", sans-serif; }
+.photo.emo.daypic { padding: 0 6%; }
+.photo.emo.daypic svg, .week { display: block; width: 100%; height: auto; }
+.photo { height: min(30vh, 56vw); }
+.photo.emo { font-size: min(18vh, 32vw); }
+.prompt { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 4px 0; }
+.prompt .big { font-size: clamp(54px, 11vh, 90px); line-height: 1; }
+.prompt .week { width: min(300px, 70vw); }
+.ua-line { font-size: clamp(17px, 2.8vh, 22px); color: var(--yellow); font-weight: 500; margin: 2px 0 6px; text-align: center; }

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build the Sentence — My Timetable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/school.css">
+<style>
+  .lvl { font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #1a1a1a; background: var(--yellow); padding: 3px 10px; border-radius: 20px; margin-bottom: 4px; }
+  .typein.wide { width: min(560px, 94%); font-size: clamp(18px, 3.4vh, 26px); }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Build the <span class="accent">Sentence</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task"></p>
+  <div id="stage" style="margin-top:6px; display:flex; flex-direction:column; align-items:center; width:100%"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/school.js"></script>
+<script>
+  const stage = document.getElementById("stage"), task = document.getElementById("task");
+  const pic = s => `<div class="prompt"><span class="big">${SUBJECTS[s.subj].emoji}</span>${weekStrip(dayIndex(s.day))}</div>`;
+
+  // Level 1: picture + translation -> tiles. Level 2: translation only -> tiles. Level 3: picture -> type the whole sentence.
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => [
+      ...shuffle(SENTENCES).map(s => ({ s, lvl: 1 })),
+      ...shuffle(SENTENCES).map(s => ({ s, lvl: 2 })),
+      ...shuffle(SENTENCES).map(s => ({ s, lvl: 3 })),
+    ],
+    render({ s, lvl }, g) {
+      const text = s.text, words = text.split(" ");
+      if (lvl === 3) {
+        task.innerHTML = `Look and write the sentence. <span class="ua">Подивись і напиши речення.</span>`;
+        stage.innerHTML = `<span class="lvl">LEVEL 3 · пишемо</span>${pic(s)}<div class="ua-line">${s.ua}</div>
+          <div class="typerow"><input class="typein wide" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="I have got …"></div>
+          <button class="btn green" id="ok" style="margin-top:10px">OK</button>`;
+        const inp = document.getElementById("inp");
+        inp.focus();
+        const norm = t => t.toLowerCase().replace(/[.!]/g, "").replace(/\s+/g, " ").trim();
+        const check = () => {
+          if (g.busy || !inp.value.trim()) return;
+          inp.readOnly = true;
+          if (norm(inp.value) === norm(text)) { inp.classList.add("right"); g.right(text, text); }
+          else { inp.classList.add("wrong"); flash(inp, "shake"); g.wrong(`Правильно: <b>${text}</b>`, text); }
+        };
+        document.getElementById("ok").onclick = check;
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+        return;
+      }
+      task.innerHTML = lvl === 1
+        ? `Look and build the sentence. <span class="ua">Подивись і збери речення.</span>`
+        : `Translate: build the sentence. <span class="ua">Переклади — збери речення.</span>`;
+      let tiles;
+      do { tiles = shuffle(words); } while (tiles.join(" ") === words.join(" "));
+      stage.innerHTML = `<span class="lvl">LEVEL ${lvl}</span>${lvl === 1 ? pic(s) : ""}<div class="ua-line">${s.ua}</div>
+        <div class="slots words">${words.map(() => `<span class="slot"></span>`).join("")}</div>
+        <div class="tiles words">${tiles.map(t => `<button class="tile" data-w="${t}">${t}</button>`).join("")}</div>`;
+      const slots = [...stage.querySelectorAll(".slot")];
+      let pos = 0, bad = false;
+      stage.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => {
+        if (g.busy || t.classList.contains("used")) return;
+        if (t.dataset.w === words[pos]) {
+          t.classList.add("used");
+          slots[pos].textContent = t.dataset.w; slots[pos].classList.add("on");
+          pos++;
+          if (pos === words.length) {
+            if (bad) { document.getElementById("explain").innerHTML = `<span class="ok">✅ ${text}</span>`; speak(text); g.done(1800); }
+            else g.right(text, text);
+          }
+        } else {
+          flash(t, "shake"); t.classList.add("wrong"); setTimeout(() => t.classList.remove("wrong"), 450);
+          if (!bad) { bad = true; g.wrong("Спробуй ще 🙂", null, { stay: true }); }
+        }
+      }));
+    },
+  });
+</script>
+</body>
+</html>

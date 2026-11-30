@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In · On · At — Workbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/worksheet.css">
+<style>
+  /* dark purple theme (same as house/workbook.html) */
+  :root {
+    --ink: #241640;
+    --p: #5b34a8; --p-dark: #2f1a63; --p-soft: #f0eafa; --p-mid: #b4a0e0;
+    --line: #d6cbee; --muted: #7b6f99; --desk: #d8d1e8;
+    --c-in: #5b34a8; --c-on: #8e3fb8; --c-at: #c2418c;
+  }
+  h1 { color: var(--p-dark); }
+  .head { background: var(--p-dark); color: #e6ddf8; border: 0; border-radius: 10px; padding: 7px 14px; margin-bottom: 11px; }
+  .head b { color: #fff; }
+  .head .name span { border-bottom-color: rgba(255,255,255,.55); }
+  .foot .num { background: var(--p-dark); color: #fff; }
+  .ex-title .n { background: var(--p-dark); }
+  .ex-title { font-size: 16px; }
+  .blank { display: inline-block; min-width: 20mm; height: 1.15em; border-bottom: 2px solid var(--p); vertical-align: bottom; margin: 0 2px; }
+  .blank.s { min-width: 11mm; } .blank.l { min-width: 40mm; } .blank.xl { min-width: 70mm; }
+  .bank { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 9px;
+    padding: 7px 10px; background: var(--p-soft); border: 1.5px dashed var(--p-mid); border-radius: 12px; }
+  .bank span { padding: 2px 11px; background: #fff; border: 1.5px solid var(--p-mid); border-radius: 20px;
+    font: 700 17px "Andika", sans-serif; color: var(--p-dark); }
+  .emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+  .clock { display: block; }
+
+  /* ---- Page 1: pyramid + rule cards ---- */
+  .pyr { width: 100%; height: 80mm; display: block; margin: 2px 0 10px; }
+  .pyr text { font-family: "Rubik", sans-serif; }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .rc { border-radius: 14px; overflow: hidden; border: 2px solid var(--c); background: #fff; }
+  .rc .top { background: var(--c); color: #fff; text-align: center; padding: 4px 6px 5px; }
+  .rc .top b { font: 800 30px/1 "Andika", sans-serif; letter-spacing: 1px; }
+  .rc .top div { font: 500 12px "Rubik", sans-serif; opacity: .9; }
+  .rc ul { list-style: none; margin: 0; padding: 4px 8px 6px; }
+  .rc li { display: flex; align-items: center; gap: 7px; padding: 3px 0; border-bottom: 1px dashed var(--line);
+    font: 400 18px/1.15 "Andika", sans-serif; }
+  .rc li .ph { display: flex; flex-direction: column; }
+  .rc li:last-child { border-bottom: 0; }
+  .rc li .emo { font-size: 20px; width: 24px; text-align: center; flex: none; }
+  .rc li b { color: var(--c); }
+  .rc li small { font: 400 11px "Rubik", sans-serif; color: var(--muted); }
+  .rc li .clock, .rc li .cal { flex: none; }
+  .tip { display: flex; gap: 12px; align-items: center; padding: 9px 14px; border-radius: 12px; background: var(--p-dark); color: #fff;
+    font: 400 14px/1.4 "Rubik", sans-serif; }
+  .tip .emo { font-size: 30px; }
+  .tip b { color: #e3d6ff; }
+
+  /* ---- Page 2: picture cards + watch out ---- */
+  .pc9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .pc { border: 2px solid var(--line); border-radius: 14px; overflow: hidden; text-align: center; }
+  .pc .im { height: 30mm; background: var(--p-soft); display: grid; place-items: center; position: relative; }
+  .pc .im .emo { font-size: 50px; }
+  .pc .im .tag2 { position: absolute; right: 6px; top: 6px; padding: 1px 9px; border-radius: 20px; color: #fff;
+    font: 800 15px "Andika", sans-serif; background: var(--c); }
+  .pc .s { font: 400 17px/1.25 "Andika", sans-serif; padding: 5px 6px 1px; }
+  .pc .s b { color: var(--c); }
+  .pc .ua { display: block; padding: 0 4px 6px; }
+  .watch { border: 2.5px solid var(--c-at); border-radius: 14px; padding: 8px 12px 9px; background: #fff7fb; }
+  .watch h3 { margin: 0 0 6px; font: 800 17px "Rubik", sans-serif; color: var(--c-at); }
+  .watch .wr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .watch .w1 { padding: 6px 10px; background: #fff; border: 1.5px solid #f0c5dc; border-radius: 10px; font: 400 17px/1.35 "Andika", sans-serif; }
+  .watch .w1 b { color: var(--c-at); }
+  .watch .w1 .ua { display: block; font-size: 11.5px; }
+  .watch .no { grid-column: 1 / -1; }
+  .watch s { color: #b23; text-decoration-thickness: 2px; }
+
+  /* ---- Sort table ---- */
+  .sort3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sort3 > div { border: 2px solid var(--c); border-radius: 12px; overflow: hidden; }
+  .sort3 .h { background: var(--c); color: #fff; text-align: center; font: 800 24px "Andika", sans-serif; padding: 2px 0; }
+  .sort3 .l { height: 8.8mm; border-bottom: 1.5px dashed var(--line); margin: 0 8px; }
+  .sort3 .l:last-child { border-bottom: 0; }
+
+  /* ---- Circle ---- */
+  .circ { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .circ .q { display: flex; align-items: center; gap: 12px; padding: 5px 10px; border: 2px solid var(--line); border-radius: 12px; }
+  .circ .cbody { display: flex; flex-direction: column; gap: 4px; }
+  .circ .pic { width: 14mm; height: 14mm; display: grid; place-items: center; font-size: 36px; flex: none; }
+  .circ .opts { display: flex; gap: 8px; font: 700 18px "Andika", sans-serif; color: var(--p-dark); }
+  .circ .opts span { padding: 0 8px; border: 1.5px dashed var(--p-mid); border-radius: 20px; }
+  .circ .w { font: 700 21px "Andika", sans-serif; color: var(--ink); }
+
+  /* ---- Max's day ---- */
+  .day8 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .day8 > div { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px;
+    font: 400 19px "Andika", sans-serif; }
+  .day8 .pic { width: 17mm; height: 17mm; display: grid; place-items: center; font-size: 34px; flex: none; background: var(--p-soft); border-radius: 10px; }
+  .day8 .blank { min-width: 12mm; }
+  .clocks6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .clocks6 > div { border: 2px solid var(--line); border-radius: 14px; padding: 6px 8px 8px; text-align: center; }
+  .clocks6 .crow { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .clocks6 .emo { font-size: 38px; }
+  .clocks6 { margin-top: 4px; } .clocks6 > div { padding: 10px 8px 12px; }
+  .clocks6 .s { font: 400 17px/1.3 "Andika", sans-serif; margin-top: 4px; }
+  .clocks6 .blank { display: block; width: 100%; height: 1.6em; margin: 0; }
+  .note2 { font: 400 12.5px "Rubik", sans-serif; color: var(--muted); margin: 0 0 7px; }
+  .note2 b { color: var(--p-dark); }
+
+  /* ---- Match ---- */
+  .m2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 30mm; padding: 0 2mm; }
+  .m2 .it { display: flex; align-items: center; gap: 9px; height: 11.2mm; }
+  .m2 .L { justify-content: flex-end; text-align: right; }
+  .m2 .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--p-dark); flex: none; }
+  .m2 .k { font: 700 12px "Rubik", sans-serif; color: var(--p); width: 16px; flex: none; }
+  .m2 .word { font: 400 19.5px "Andika", sans-serif; white-space: nowrap; }
+  .m2 .emo { font-size: 22px; }
+
+  /* ---- Planner ---- */
+  .plan { display: grid; grid-template-columns: repeat(7, 1fr); border: 2px solid var(--p-dark); border-radius: 12px; overflow: hidden; margin-bottom: 8px; }
+  .plan > div { text-align: center; border-right: 1.5px solid var(--line); }
+  .plan > div:last-child { border-right: 0; }
+  .plan .d { background: var(--p-dark); color: #fff; font: 700 13px "Rubik", sans-serif; padding: 4px 0; }
+  .plan .emo { font-size: 30px; padding: 6px 0 2px; display: block; }
+  .plan .a { font: 700 13.5px/1.15 "Andika", sans-serif; color: var(--p-dark); min-height: 2.3em; padding: 0 3px; }
+  .plan .t { font: 400 13px "Andika", sans-serif; padding: 2px 0 6px; color: var(--ink); }
+  .qa { display: grid; gap: 2px; }
+  .qa > div { font: 400 19px/1.25 "Andika", sans-serif; padding: 4px 2px; }
+  .qa .qq { color: var(--p-dark); font-weight: 700; }
+  .qa .ans { display: flex; align-items: flex-end; gap: 6px; margin-top: 2px; }
+  .qa .ans .blank { flex: 1; height: 1.3em; }
+  .qa .ans .blank.s { flex: none; }
+
+  /* ---- Reading ---- */
+  .story { display: grid; grid-template-columns: 40mm 1fr; gap: 5mm; align-items: center; padding: 4mm 5mm;
+    border-radius: 14px; background: var(--p-soft); border: 2px solid var(--p-mid); margin-bottom: 10px; }
+  .story .side { display: grid; gap: 4mm; justify-items: center; }
+  .story .side .emo { font-size: 52px; }
+  .story p { margin: 0; font: 400 20.5px/1.55 "Andika", sans-serif; }
+  .tf { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+  .tf li { counter-increment: t; display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px dashed var(--line);
+    font: 400 20px "Andika", sans-serif; }
+  .tf li::before { content: counter(t) "."; width: 22px; font: 700 14px "Rubik", sans-serif; color: var(--p); }
+  .tf .yn { margin-left: auto; display: flex; gap: 8px; }
+  .tf .yn span { padding: 1px 12px; border: 2px solid var(--p-mid); border-radius: 20px; font: 700 16px "Andika", sans-serif; color: var(--p-dark); }
+  .count { display: flex; gap: 12px; }
+  .count > div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px; border-radius: 12px;
+    border: 2px solid var(--c); font: 800 26px "Andika", sans-serif; color: var(--c); }
+  .count .sq { width: 13mm; height: 11mm; border: 2px dashed var(--c); border-radius: 8px; }
+
+  /* ---- Mistakes / odd one out ---- */
+  .fix { list-style: none; margin: 0; padding: 0; counter-reset: f; }
+  .fix li { counter-increment: f; display: flex; align-items: flex-end; gap: 10px; padding: 9px 4px; border-bottom: 1px dashed var(--line);
+    font: 400 21px "Andika", sans-serif; }
+  .fix li::before { content: counter(f) "."; width: 22px; font: 700 14px "Rubik", sans-serif; color: var(--p); align-self: center; }
+  .fix .arr { margin-left: auto; color: var(--p); font: 700 16px "Rubik", sans-serif; }
+  .fix .blank { min-width: 16mm; }
+  .odd1 { display: grid; gap: 7px; }
+  .odd1 .r { display: grid; grid-template-columns: 22px repeat(4, 1fr) 26mm; align-items: center; gap: 6px;
+    padding: 10px 8px; border: 2px solid var(--line); border-radius: 12px; font: 400 20px "Andika", sans-serif; text-align: center; }
+  .odd1 .r .n { font: 700 14px "Rubik", sans-serif; color: var(--p); text-align: left; }
+  .odd1 .r .blank { min-width: 0; width: 100%; }
+  .odd1 .r .p { font: 500 11px "Rubik", sans-serif; color: var(--muted); }
+
+  /* ---- Riddles ---- */
+  .rid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .rid > div { display: grid; grid-template-columns: 34px 1fr; gap: 4px 8px; align-items: center; padding: 6px 10px; border: 2px solid var(--line); border-radius: 12px; }
+  .rid .emo { font-size: 28px; grid-row: span 2; }
+  .rid .t { font: 400 16.5px/1.3 "Andika", sans-serif; }
+  .rid .a { display: flex; align-items: flex-end; gap: 4px; font: 700 16px "Andika", sans-serif; color: var(--p-dark); }
+  .rid .a .blank { flex: 1; }
+
+  /* ---- Word search ---- */
+  .wsrow { display: flex; gap: 7mm; align-items: flex-start; }
+  .ws { display: grid; grid-template-columns: repeat(11, 1fr); width: 112mm; flex: none; border: 2px solid var(--p-dark); border-radius: 12px; overflow: hidden; }
+  .ws i { font: 700 22px "Andika", sans-serif; font-style: normal; text-align: center; line-height: 10mm; height: 10mm; border: .5px solid var(--line); }
+  .wslist { flex: 1; display: grid; gap: 4px; }
+  .wslist div { display: flex; align-items: flex-end; gap: 6px; padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 10px; font: 400 18px/1.5 "Andika", sans-serif; }
+  .wslist .blank { min-width: 10mm; }
+  .wslist b { color: var(--p-dark); }
+
+  /* ---- About me ---- */
+  .write { font: 400 21px/2.15 "Andika", sans-serif; }
+  .write .emo { font-size: 20px; margin-right: 6px; }
+  .drawbox { border: 2.5px dashed var(--p-mid); border-radius: 14px; height: 62mm; position: relative; margin-bottom: 6px; }
+  .drawbox span { position: absolute; left: 10px; top: 6px; font: 500 12px "Rubik", sans-serif; color: var(--muted); }
+  .seasons { display: flex; justify-content: center; gap: 12px; margin-bottom: 6px; }
+  .seasons span { font: 700 17px "Andika", sans-serif; color: var(--p-dark); padding: 2px 12px; border: 1.5px dashed var(--p-mid); border-radius: 20px; }
+  .check { display: grid; gap: 5px; margin-top: 4px; }
+  .check div { display: flex; align-items: center; gap: 10px; padding: 5px 12px; border-radius: 10px; background: var(--p-soft); font: 400 15px "Rubik", sans-serif; }
+  .check i { margin-left: auto; font-style: normal; color: var(--p-mid); font-size: 22px; letter-spacing: 4px; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a href="../index.html">← На головну</a>
+  <button onclick="window.print()">Друкувати / зберегти PDF</button>
+  <span class="hint">У вікні друку: A4, поля «Немає», увімкнути «Фонова графіка»</span>
+</div>
+
+<div id="root"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const blank = (c = "") => `<span class="blank ${c}"></span>`;
+  const C = { in: "var(--c-in)", on: "var(--c-on)", at: "var(--c-at)" };
+
+  function page(n, title, tag, lead, body) {
+    return `<section class="page">
+      <div class="head"><b>In · On · At</b><span class="name">Ім'я: <span></span></span></div>
+      <h1>${title} <span class="tag">${tag}</span></h1>
+      ${lead ? `<p class="lead">${lead}</p>` : ""}
+      ${body}
+      <div class="foot"><span>Prepositions of Time · 5 клас</span><span class="num">${n}</span></div>
+    </section>`;
+  }
+  const exTitle = (n, en, ua) => `<div class="ex-title"><span class="n">${n}</span> ${en} <small>${ua}</small></div>`;
+
+  // Clock face (purple). h = hour, m = minutes
+  function clock(h, m = 0, size = 52) {
+    const a = d => (d - 90) * Math.PI / 180;
+    const hand = (deg, len, w, col) => `<line x1="50" y1="50" x2="${(50 + len * Math.cos(a(deg))).toFixed(1)}" y2="${(50 + len * Math.sin(a(deg))).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    let ticks = "";
+    for (let i = 0; i < 12; i++) {
+      const r1 = i % 3 ? 38 : 34, d = a(i * 30);
+      ticks += `<line x1="${(50 + r1 * Math.cos(d)).toFixed(1)}" y1="${(50 + r1 * Math.sin(d)).toFixed(1)}" x2="${(50 + 42 * Math.cos(d)).toFixed(1)}" y2="${(50 + 42 * Math.sin(d)).toFixed(1)}" stroke="#2f1a63" stroke-width="${i % 3 ? 2 : 4}" stroke-linecap="round"/>`;
+    }
+    return `<svg class="clock" width="${size}" height="${size}" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="47" fill="#fff" stroke="#5b34a8" stroke-width="6"/>${ticks}
+      ${hand((h % 12) * 30 + m * 0.5, 23, 6, "#2f1a63")}${hand(m * 6, 34, 4, "#c2418c")}
+      <circle cx="50" cy="50" r="4.5" fill="#2f1a63"/></svg>`;
+  }
+  const E = s => `<span class="emo">${s}</span>`;
+  // Little calendar page: top = month/day label, big = number or short word
+  const cal = (top, big, size = 50) => `<svg class="cal" width="${size}" height="${size}" viewBox="0 0 100 100">
+      <rect x="8" y="10" width="84" height="84" rx="12" fill="#fff" stroke="#5b34a8" stroke-width="5"/>
+      <path d="M8 22a12 12 0 0 1 12-12h60a12 12 0 0 1 12 12v12H8z" fill="#c2418c"/>
+      <text x="50" y="30" text-anchor="middle" font-family="Rubik,sans-serif" font-size="17" font-weight="700" fill="#fff">${top}</text>
+      <text x="50" y="${big.length > 3 ? 74 : 80}" text-anchor="middle" font-family="Rubik,sans-serif" font-size="${big.length > 3 ? 26 : 40}" font-weight="800" fill="#2f1a63">${big}</text>
+      <line x1="30" y1="4" x2="30" y2="16" stroke="#2f1a63" stroke-width="5" stroke-linecap="round"/><line x1="70" y1="4" x2="70" y2="16" stroke="#2f1a63" stroke-width="5" stroke-linecap="round"/></svg>`;
+
+  const pages = [];
+
+  // ===== 1. Theory: the pyramid =====
+  pages.push(page(1, "When? — Коли?", "теорія", "Прийменники <b>in, on, at</b> відповідають на питання <b>When?</b> (Коли?). Від великого проміжку часу — до точної миті:",
+    `<svg class="pyr" viewBox="0 0 640 262">
+       <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#7b6f99"/></marker></defs>
+       <polygon points="60,0 580,0 500,84 140,84" fill="#5b34a8"/>
+       <polygon points="144,88 496,88 422,170 218,170" fill="#8e3fb8"/>
+       <polygon points="222,174 418,174 372,260 268,260" fill="#c2418c"/>
+       <text x="320" y="36" fill="#fff" text-anchor="middle" font-size="36" font-weight="800">IN</text>
+       <text x="320" y="58" fill="#efe7ff" text-anchor="middle" font-size="15">years · seasons · months · parts of the day</text>
+       <text x="320" y="77" fill="#d5c6f5" text-anchor="middle" font-size="13">роки · пори року · місяці · частини дня</text>
+       <text x="320" y="122" fill="#fff" text-anchor="middle" font-size="32" font-weight="800">ON</text>
+       <text x="320" y="143" fill="#f6e9ff" text-anchor="middle" font-size="14">days · dates · special days</text>
+       <text x="320" y="161" fill="#e6cdf3" text-anchor="middle" font-size="12.5">дні тижня · дати · свята</text>
+       <text x="320" y="205" fill="#fff" text-anchor="middle" font-size="28" font-weight="800">AT</text>
+       <text x="320" y="225" fill="#ffe7f4" text-anchor="middle" font-size="12.5">time on the clock</text>
+       <text x="320" y="243" fill="#ffd2ea" text-anchor="middle" font-size="12">точний час</text>
+       <line x1="70" y1="104" x2="70" y2="236" stroke="#7b6f99" stroke-width="3" marker-end="url(#ah)"/>
+       <text x="70" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#2f1a63">ДОВГО</text>
+       <text x="70" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#2f1a63">МИТЬ</text>
+       <text x="512" y="148" font-size="34">🎂</text><text x="440" y="236" font-size="36">⏰</text><text x="586" y="56" font-size="34">🌸</text>
+     </svg>
+     <div class="rules">
+       <div class="rc" style="--c:${C.in}"><div class="top"><b>IN</b><div>у, в, влітку, вранці…</div></div><ul>
+         <li>${E("🌸")}<span class="ph"><span><b>in</b> spring</span><small>навесні</small></span></li>
+         <li>${E("☀️")}<span class="ph"><span><b>in</b> summer</span><small>влітку</small></span></li>
+         <li>${E("🍂")}<span class="ph"><span><b>in</b> autumn</span><small>восени</small></span></li>
+         <li>${E("❄️")}<span class="ph"><span><b>in</b> winter</span><small>взимку</small></span></li>
+         <li>${cal("MONTH", "MAY", 26)}<span class="ph"><span><b>in</b> May</span><small>у травні</small></span></li>
+         <li>${E("🎆")}<span class="ph"><span><b>in</b> 2026</span><small>у 2026 р.</small></span></li>
+         <li>${E("🌅")}<span class="ph"><span><b>in</b> the morning</span><small>вранці</small></span></li>
+         <li>${E("🌤️")}<span class="ph"><span><b>in</b> the afternoon</span><small>вдень</small></span></li>
+         <li>${E("🌆")}<span class="ph"><span><b>in</b> the evening</span><small>ввечері</small></span></li></ul></div>
+       <div class="rc" style="--c:${C.on}"><div class="top"><b>ON</b><div>дні тижня, дати, свята</div></div><ul>
+         <li>${cal("DAY", "MON", 26)}<span class="ph"><span><b>on</b> Monday</span><small>у понеділок</small></span></li>
+         <li>${cal("DAY", "FRI", 26)}<span class="ph"><span><b>on</b> Friday</span><small>у п'ятницю</small></span></li>
+         <li>${cal("SEP", "1", 26)}<span class="ph"><span><b>on</b> 1st September</span><small>1 вересня</small></span></li>
+         <li>${cal("MAY", "5", 26)}<span class="ph"><span><b>on</b> 5th May</span><small>5 травня</small></span></li>
+         <li>${E("🎂")}<span class="ph"><span><b>on</b> my birthday</span><small>у мій д.н.</small></span></li>
+         <li>${E("🎄")}<span class="ph"><span><b>on</b> Christmas Day</span><small>на Різдво</small></span></li>
+         <li>${E("🥚")}<span class="ph"><span><b>on</b> Easter Sunday</span><small>на Великдень</small></span></li>
+         <li>${E("🌅")}<span class="ph"><span><b>on</b> Monday morning</span><small>у пн вранці</small></span></li>
+         <li>${E("🏫")}<span class="ph"><span><b>on</b> school days</span><small>у шкільні дні</small></span></li></ul></div>
+       <div class="rc" style="--c:${C.at}"><div class="top"><b>AT</b><div>о котрій? точний час</div></div><ul>
+         <li>${E("🕖")}<span class="ph"><span><b>at</b> 7 o'clock</span><small>о 7-й</small></span></li>
+         <li>${E("🕢")}<span class="ph"><span><b>at</b> half past seven</span><small>о 7:30</small></span></li>
+         <li>${E("🕛")}<span class="ph"><span><b>at</b> noon</span><small>опівдні</small></span></li>
+         <li>${E("🌙")}<span class="ph"><span><b>at</b> night</span><small>вночі</small></span></li>
+         <li>${E("🎇")}<span class="ph"><span><b>at</b> midnight</span><small>опівночі</small></span></li>
+         <li>${E("🏖️")}<span class="ph"><span><b>at</b> the weekend</span><small>на вихідних</small></span></li>
+         <li>${E("🍽️")}<span class="ph"><span><b>at</b> lunchtime</span><small>в обід</small></span></li>
+         <li>${E("🍳")}<span class="ph"><span><b>at</b> breakfast</span><small>за сніданком</small></span></li>
+         <li>${E("🌇")}<span class="ph"><span><b>at</b> sunset</span><small>на заході сонця</small></span></li></ul></div>
+     </div>
+     <div class="tip">${E("💡")}<div><b>Запам'ятай:</b> <b>IN</b> — довгий час (місяць, рік, пора року, частина дня) ·
+       <b>ON</b> — один день (день тижня, дата, свято) · <b>AT</b> — точна мить на годиннику ⏰ і ще <b>at night</b>, <b>at the weekend</b>.</div></div>`));
+
+  // ===== 2. Theory: picture cards + watch out =====
+  const PC = [
+    ["at", clock(7, 0, 76), "Max gets up <b>at</b> 7 o'clock.", "Макс встає о 7-й."],
+    ["in", E("🌅"), "He has breakfast <b>in</b> the morning.", "Він снідає вранці."],
+    ["at", E("🦉"), "Owls hunt <b>at</b> night.", "Сови полюють уночі."],
+    ["on", E("🎂"), "My party is <b>on</b> Saturday.", "Моя вечірка в суботу."],
+    ["on", E("🏫"), "School starts <b>on</b> 1st September.", "Школа починається 1 вересня."],
+    ["in", E("⛄"), "We make snowmen <b>in</b> winter.", "Ми ліпимо сніговиків узимку."],
+    ["in", E("🍂"), "Leaves fall <b>in</b> October.", "Листя падає в жовтні."],
+    ["at", E("🚲"), "I ride my bike <b>at</b> the weekend.", "Я катаюсь на велосипеді на вихідних."],
+    ["on", E("🎄"), "We get presents <b>on</b> Christmas Day.", "Ми отримуємо подарунки на Різдво."],
+  ];
+  pages.push(page(2, "Look and learn", "приклади", "Подивись на картинки і прочитай речення вголос.",
+    `<div class="pc9">${PC.map(([p, pic, s, ua]) => `<div class="pc" style="--c:${C[p]}">
+        <div class="im">${pic}<span class="tag2">${p}</span></div><div class="s">${s}</div><span class="ua">${ua}</span></div>`).join("")}</div>
+     <div class="watch"><h3>⚠️ Watch out! — Будь уважний!</h3><div class="wr">
+       <div class="w1"><b>in</b> the morning / <b>in</b> the evening<br>АЛЕ <b>at</b> night 🌙<span class="ua">вранці, ввечері — але вночі</span></div>
+       <div class="w1"><b>in</b> the morning<br>АЛЕ <b>on</b> Monday morning 🌅<span class="ua">є день тижня → ON</span></div>
+       <div class="w1"><b>in</b> May (місяць)<br>АЛЕ <b>on</b> 5th May (дата) 🗓️<span class="ua">є число → ON</span></div>
+       <div class="w1"><b>at</b> the weekend 🏖️<br>АЛЕ <b>on</b> Saturday<span class="ua">вихідні — AT, один день — ON</span></div>
+       <div class="w1 no">Без прийменника: <b>today, tomorrow, yesterday, every day, next week, last year, this morning</b><br>
+         I play football <b>every day</b>. ✅ &nbsp; I play football <s>on</s> every day. ❌
+         <span class="ua">сьогодні, завтра, вчора, щодня, наступного тижня, минулого року, цього ранку — нічого не ставимо!</span></div>
+     </div></div>`));
+
+  // ===== 3. Sort + circle =====
+  const BANK = ["Monday", "July", "5 o'clock", "summer", "night", "Friday", "2025", "the morning", "my birthday",
+    "half past six", "winter", "the weekend", "10th March", "December", "noon", "Sunday evening", "the afternoon", "Christmas Day"];
+  const CIRC = [
+    [clock(3, 0, 54), "3 o'clock"], [E("🌸"), "spring"], [cal("DAY", "FRI", 54), "Friday"], [E("🌙"), "night"],
+    [E("🎄"), "Christmas Day"], [E("🌅"), "the morning"], [clock(8, 30, 54), "half past eight"], [cal("APR", "12", 54), "12th April"],
+  ];
+  pages.push(page(3, "In, on or at?", "вправи", "",
+    `<div class="ex">${exTitle(1, "Sort the words", "розподіли слова в таблицю: in, on чи at?")}
+      <div class="bank">${BANK.map(w => `<span>${w}</span>`).join("")}</div>
+      <div class="sort3">${["in", "on", "at"].map(p => `<div style="--c:${C[p]}"><div class="h">${p.toUpperCase()}</div>${'<div class="l"></div>'.repeat(7)}</div>`).join("")}</div></div>
+     <div class="ex">${exTitle(2, "Look and circle", "подивись і обведи правильне слово")}
+      <div class="circ">${CIRC.map(([pic, w]) => `<div class="q"><div class="pic">${pic}</div>
+        <div class="cbody"><div class="w">${w}</div><div class="opts"><span>in</span><span>on</span><span>at</span></div></div></div>`).join("")}</div></div>`));
+
+  // ===== 4. Max's day =====
+  const DAY = [
+    ["🌅", "Max gets up early", "the morning."], [cal("DAY", "MON", 58), "He has PE", "Monday."],
+    [clock(1, 0, 58), "He has lunch", "1 o'clock."], ["⚽", "He plays football", "the afternoon."],
+    ["🌙", "He sleeps", "night."], ["🏖️", "He goes to the park", "the weekend."],
+    ["🎂", "He has a party", "his birthday."], ["⛷️", "He skis", "winter."],
+  ];
+  const CLK = [[7, 0, "⏰", "Max gets up"], [7, 30, "🥣", "He has breakfast"], [8, 30, "🏫", "School starts"],
+    [3, 0, "🏠", "He comes home"], [6, 30, "🍝", "He has dinner"], [9, 0, "🛏️", "He goes to bed"]];
+  pages.push(page(4, "Max's Day", "вправи", "",
+    `<div class="ex">${exTitle(3, "Fill in: in, on or at", "впиши in, on або at")}
+      <div class="day8">${DAY.map(([pic, a, b]) => `<div><span class="pic">${pic.includes("<svg") ? pic : E(pic)}</span><span>${a} ${blank()} ${b}</span></div>`).join("")}</div></div>
+     <div class="ex">${exTitle(4, "What time is it?", "подивись на годинник і допиши речення")}
+      <p class="note2">Підказка: <b>7:00</b> → at seven o'clock &nbsp;·&nbsp; <b>7:30</b> → at half past seven</p>
+      <div class="clocks6">${CLK.map(([h, m, emo, s]) => `<div><div class="crow">${clock(h, m, 100)}${E(emo)}</div>
+        <div class="s">${s} <b>at</b></div>${blank()}</div>`).join("")}</div></div>`));
+
+  // ===== 5. Match + planner =====
+  const MATCH = [
+    ["🍂", "Leaves are yellow", "on Sunday."], ["😴", "We have no school", "at night."],
+    ["🦉", "Owls fly", "in autumn."], ["📺", "Cartoons start", "on my birthday."],
+    ["🏫", "Children go back to school", "at 5 o'clock."], ["🔥", "It is very hot", "in 2015."],
+    ["👶", "Max was born", "on 1st September."], ["🍰", "We eat a big cake", "in summer."],
+  ];
+  const PLAN = [["Mon", "🏊", "swimming", "3:00"], ["Tue", "⚽", "football", "4:00"], ["Wed", "🎹", "piano", "5:30"],
+    ["Thu", "🎨", "art club", "2:00"], ["Fri", "🎬", "cinema", "6:00"], ["Sat", "🚲", "bike ride", "morning"], ["Sun", "👵", "visit Granny", "12:00"]];
+  pages.push(page(5, "Match & Plan", "вправи", "",
+    `<div class="ex">${exTitle(5, "Match", "з'єднай початок і кінець речення лінією")}
+      <div class="m2">${MATCH.map(([emo, a], i) => `<div class="it L"><span class="word">${a}</span>${E(emo)}<span class="k">${i + 1}</span><span class="dot"></span></div>
+        <div class="it"><span class="dot"></span><span class="k">${"ABCDEFGH"[i]}</span><span class="word">${MATCH[i][2]}</span></div>`).join("")}</div></div>
+     <div class="ex">${exTitle(6, "Max's week", "подивись на розклад Макса й дай відповідь")}
+      <div class="plan">${PLAN.map(([d, e, a, t]) => `<div><div class="d">${d}</div>${E(e)}<div class="a">${a}</div><div class="t">${t}</div></div>`).join("")}</div>
+      <div class="qa">
+        <div><span class="qq">1. When does Max go swimming?</span><div class="ans">On ${blank()} at ${blank()}.</div></div>
+        <div><span class="qq">2. When does Max play football?</span><div class="ans">${blank()}</div></div>
+        <div><span class="qq">3. What does Max do on Friday at 6 o'clock?</span><div class="ans">He goes to the ${blank()}.</div></div>
+        <div><span class="qq">4. When does Max ride his bike?</span><div class="ans">On Saturday ${blank("s")} the morning.</div></div>
+        <div><span class="qq">5. When does Max visit Granny?</span><div class="ans">${blank()}</div></div>
+      </div></div>`));
+
+  // ===== 6. Reading =====
+  pages.push(page(6, "Max's Year", "читаємо", "",
+    `<div class="ex">${exTitle(7, "Read the text", "прочитай текст")}
+      <div class="story"><div class="side">${E("👦")}${E("🎆")}${E("🐱")}</div>
+        <p>Hi! My name is Max. I am eleven. My birthday is on 12th March. I love spring!
+        On school days I get up at seven o'clock. My lessons start at half past eight. In the afternoon I play football with my friends.
+        At the weekend I don't go to school. On Saturday morning I sleep long. On Sunday we visit Granny.
+        In summer we go to the sea. In winter I ski with Dad.
+        My favourite night is 31st December. At midnight we watch fireworks!
+        My cat Aslan sleeps in the daytime and plays at night.</p></div></div>
+     <div class="ex">${exTitle(8, "True or False?", "правда чи ні? — обведи")}
+      <ol class="tf">${[
+        "Max's birthday is in March.", "Max gets up at eight o'clock.", "Max plays football in the morning.",
+        "On Sunday Max visits Granny.", "In winter Max goes to the sea.", "Aslan plays at night.",
+      ].map(t => `<li><span>${t}</span><span class="yn"><span>True</span><span>False</span></span></li>`).join("")}</ol></div>
+     <div class="ex">${exTitle(9, "Detective!", "знайди в тексті й підкресли всі in, on, at. Скільки їх?")}
+      <div class="count">${["in", "on", "at"].map(p => `<div style="--c:${C[p]}">${p.toUpperCase()} = <span class="sq"></span></div>`).join("")}</div></div>`));
+
+  // ===== 7. Mistakes + odd one out =====
+  const FIX = ["I get up on 7 o'clock.", "My birthday is at May.", "We have English in Monday.", "It snows on winter.",
+    "Owls hunt in night.", "Max plays games on the evening.", "We go to the cinema in the weekend.", "School starts at 1st September."];
+  const ODD = [["Monday", "Friday", "July", "Sunday"], ["spring", "summer", "6 o'clock", "winter"],
+    ["night", "noon", "midnight", "the evening"], ["2020", "May", "my birthday", "autumn"],
+    ["half past two", "the weekend", "Tuesday", "night"], ["the morning", "December", "Christmas Day", "1999"]];
+  pages.push(page(7, "Oops! Mistakes", "вправи", "",
+    `<div class="ex">${exTitle(10, "Find the mistake", "закресли неправильне слово й напиши правильне")}
+      <ol class="fix">${FIX.map(s => `<li><span>${s}</span><span class="arr">✗ →</span>${blank()}</li>`).join("")}</ol></div>
+     <div class="ex">${exTitle(11, "Odd one out", "обведи зайве: з ним потрібен інший прийменник. Напиши який")}
+      <div class="odd1">${ODD.map((r, i) => `<div class="r"><span class="n">${i + 1}.</span>${r.map(w => `<span>${w}</span>`).join("")}<span>${blank()}</span></div>`).join("")}</div></div>`));
+
+  // ===== 8. Riddles + word search =====
+  const RID = [["⛄", "It is cold. There is snow. We make snowmen."], ["🌙", "It's dark. The moon and the stars are in the sky."],
+    ["🎁", "I get presents and eat cake. I am one year older!"], ["🌅", "The sun comes up. I have breakfast."],
+    ["🎇", "It's 12 o'clock at night. The New Year begins!"], ["😎", "Saturday and Sunday. No school!"],
+    ["🍁", "The leaves are yellow and red."], ["📚", "It's the first day of the school week."]];
+  const WS_WORDS = [
+    ["MONDAY", 0, 0, 0, 1], ["WINTER", 2, 3, 0, 1], ["MORNING", 4, 0, 0, 1], ["WEEKEND", 6, 0, 0, 1],
+    ["SUMMER", 8, 0, 0, 1], ["MAY", 10, 0, 0, 1], ["FRIDAY", 10, 4, 0, 1],
+    ["JULY", 0, 10, 1, 0], ["NIGHT", 4, 8, 1, 0], ["MARCH", 3, 9, 1, 0], ["NOON", 5, 10, 1, 0],
+  ];
+  const N = 11, grid = Array.from({ length: N }, () => Array(N).fill(""));
+  WS_WORDS.forEach(([w, r, c, dr, dc]) => [...w].forEach((ch, i) => {
+    const y = r + dr * i, x = c + dc * i;
+    if (grid[y][x] && grid[y][x] !== ch) throw new Error("wordsearch clash " + w);
+    grid[y][x] = ch;
+  }));
+  let seed = 11;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const FILL = "BCDEFGHKLPRSTUVWZ";
+  grid.forEach(row => row.forEach((v, x) => { if (!v) row[x] = FILL[Math.floor(rnd() * FILL.length)]; }));
+  pages.push(page(8, "Riddles & Words", "ігри на папері", "",
+    `<div class="ex">${exTitle(12, "When is it?", "відгадай і напиши з in, on або at")}
+      <div class="rid">${RID.map(([e, t]) => `<div>${E(e)}<div class="t">${t}</div><div class="a">${blank()}</div></div>`).join("")}</div></div>
+     <div class="ex">${exTitle(13, "Word search", "знайди 11 слів (→ та ↓) і впиши перед кожним in, on або at")}
+      <div class="wsrow"><div class="ws">${grid.map(r => r.map(c => `<i>${c}</i>`).join("")).join("")}</div>
+        <div class="wslist">${["the morning", "Monday", "winter", "the weekend", "summer", "May", "Friday", "July", "night", "March", "noon"]
+          .map(w => `<div>${blank()}<b>${w}</b></div>`).join("")}</div></div></div>`));
+
+  // ===== 9. About me =====
+  pages.push(page(9, "All About Me", "про себе", "",
+    `<div class="ex">${exTitle(14, "Write about you", "напиши про себе — не забудь in, on, at!")}
+      <div class="write">
+        <div>${E("⏰")}I get up ${blank("s")} ${blank("l")} .</div>
+        <div>${E("🎂")}My birthday is ${blank("s")} ${blank("l")} .</div>
+        <div>${E("🏫")}I go to school ${blank("s")} ${blank("l")} .</div>
+        <div>${E("🏖️")}${blank("s")} the weekend I ${blank("xl")} .</div>
+        <div>${E("🌙")}${blank("s")} the evening I ${blank("xl")} .</div>
+        <div>${E("🌈")}I like ${blank("l")} because ${blank("l")} .</div>
+      </div></div>
+     <div class="ex">${exTitle(15, "My favourite season", "намалюй свою улюблену пору року й підпиши")}
+      <div class="seasons"><span>🌸 spring</span><span>☀️ summer</span><span>🍂 autumn</span><span>❄️ winter</span></div>
+      <div class="drawbox"><span>Draw here · Малюй тут</span></div>
+      <div class="write"><div>${blank("s")} ${blank("l")} I like to ${blank("xl")} .</div></div></div>
+     <div class="check">
+       <div>I can use <b>&nbsp;IN&nbsp;</b> with months, seasons, years <i>☆ ☆ ☆</i></div>
+       <div>I can use <b>&nbsp;ON&nbsp;</b> with days and dates <i>☆ ☆ ☆</i></div>
+       <div>I can use <b>&nbsp;AT&nbsp;</b> with time on the clock <i>☆ ☆ ☆</i></div>
+     </div>`));
+
+  $("root").innerHTML = pages.join("");
+</script>
+</body>
+</html>

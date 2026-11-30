@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time Sort</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+  :root { --c-in: #7c4dff; --c-on: #b45cf0; --c-at: #f0509f; }
+  .ua { color: var(--yellow); font-weight: 500; }
+  .task { color: var(--muted); font-size: clamp(15px, 2.4vh, 19px); font-weight: 700; margin: 0 0 6px; text-align: center; }
+  .hud { display: flex; gap: 10px; align-items: center; width: min(620px, 100%); margin-bottom: clamp(8px, 2vh, 18px); }
+  .hud .chip { padding: 8px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--card-edge); font-weight: 800; font-size: 18px; white-space: nowrap; }
+  .hud .chip.t { color: var(--yellow); min-width: 86px; text-align: center; }
+  .hud .chip.t.low { color: var(--red); animation: pop .5s infinite; }
+  .hud .chip.s { color: var(--green); }
+  .hud .chip.k { color: #ff9f43; margin-left: auto; }
+  .timebar { flex: 1; height: 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--card-edge); overflow: hidden; }
+  .timebar div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--c-at), var(--c-in)); transition: width .25s linear; }
+
+  .stage { position: relative; width: min(620px, 100%); display: grid; place-items: center; min-height: clamp(150px, 28vh, 230px); }
+  .card {
+    display: grid; place-items: center; gap: 6px;
+    min-width: min(340px, 90%); padding: clamp(14px, 3vh, 26px) 26px;
+    border-radius: 22px; background: linear-gradient(180deg, #2a2160, #1d1747);
+    border: 2px solid #4b3a99; box-shadow: 0 14px 40px #0008;
+    transition: transform .35s ease, opacity .35s ease;
+  }
+  .card .e { font-size: clamp(48px, 10vh, 80px); line-height: 1; }
+  .card .w { font-size: clamp(26px, 5vh, 42px); font-weight: 800; letter-spacing: .5px; text-align: center; }
+  .card .w i { font-style: normal; color: var(--muted); font-weight: 500; }
+  .card.fly-in { transform: translate(-260px, 160px) scale(.3) rotate(-20deg); opacity: 0; }
+  .card.fly-on { transform: translate(0, 200px) scale(.3); opacity: 0; }
+  .card.fly-at { transform: translate(260px, 160px) scale(.3) rotate(20deg); opacity: 0; }
+  .card.bad { border-color: var(--red); }
+  .card.enter { animation: enter .3s ease; }
+  @keyframes enter { from { transform: translateY(-30px) scale(.9); opacity: 0; } }
+  .fix { min-height: 1.6em; font-size: clamp(16px, 2.6vh, 21px); color: var(--muted); text-align: center; margin: 8px 0; }
+  .fix b { color: var(--text); }
+  .fix .plus { color: #ff9f43; font-weight: 800; }
+
+  .buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 2vw, 16px); width: min(620px, 100%); }
+  .bucket {
+    font: inherit; cursor: pointer; color: #fff;
+    border: 0; border-radius: 18px 18px 26px 26px;
+    padding: clamp(12px, 2.6vh, 22px) 6px clamp(10px, 2vh, 16px);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 90%, #fff), var(--c));
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 60%, #000), 0 12px 24px #0006;
+    transition: transform .08s, filter .15s;
+    display: grid; gap: 2px; justify-items: center;
+  }
+  .bucket:hover { filter: brightness(1.08); }
+  .bucket:active, .bucket.hit { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 60%, #000); }
+  .bucket b { font-size: clamp(30px, 6vh, 48px); font-weight: 800; letter-spacing: 2px; line-height: 1; }
+  .bucket small { font-size: clamp(11px, 1.7vh, 14px); opacity: .9; font-weight: 500; }
+  .bucket .cnt { margin-top: 4px; min-width: 34px; padding: 1px 8px; border-radius: 20px; background: #0003; font-weight: 800; font-size: 15px; }
+  .keys { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
+
+  .start { display: grid; gap: 12px; justify-items: center; text-align: center; max-width: 520px; }
+  .start .rules { color: var(--muted); font-size: clamp(15px, 2.4vh, 19px); line-height: 1.5; }
+  .start .rules b { color: var(--text); }
+  #game { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  #game[hidden], .start[hidden] { display: none; }
+  .result .box { max-height: 90vh; overflow: auto; }
+  .mist { text-align: left; margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; background: #0003; font-size: 16px; line-height: 1.6; }
+  .mist b { color: var(--green); }
+  .best { color: var(--yellow) !important; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Time <span class="accent">Sort</span></h1>
+</header>
+
+<main id="main">
+  <div class="start" id="start">
+    <div style="font-size:64px">⏱️</div>
+    <div class="rules">Розклади слова по кошиках <b>IN</b>, <b>ON</b> і <b>AT</b>.<br>
+      У тебе <b>60 секунд</b>. Помилка — мінус 3 секунди.<br>
+      5 правильних поспіль — <b>+3 секунди</b> 🔥</div>
+    <button class="btn green" id="go">Start</button>
+  </div>
+
+  <div id="game" hidden>
+    <div class="hud">
+      <span class="chip t" id="time">60</span>
+      <div class="timebar"><div id="bar"></div></div>
+      <span class="chip s" id="score">✅ 0</span>
+      <span class="chip k" id="streak">🔥 0</span>
+    </div>
+    <p class="task">Where does it go? <span class="ua">У який кошик?</span></p>
+    <div class="stage"><div class="card" id="card"><span class="e"></span><span class="w"></span></div></div>
+    <div class="fix" id="fix">&nbsp;</div>
+    <div class="buckets">
+      <button class="bucket" data-p="in" style="--c: var(--c-in)"><b>IN</b><small>місяці · пори року</small><span class="cnt">0</span></button>
+      <button class="bucket" data-p="on" style="--c: var(--c-on)"><b>ON</b><small>дні · дати</small><span class="cnt">0</span></button>
+      <button class="bucket" data-p="at" style="--c: var(--c-at)"><b>AT</b><small>точний час</small><span class="cnt">0</span></button>
+    </div>
+    <div class="keys">Клавіші: 1 = IN · 2 = ON · 3 = AT</div>
+  </div>
+</main>
+
+<script src="../assets/common.js"></script>
+<script>
+  // [phrase, preposition, emoji]
+  const WORDS = [
+    ["Monday", "on", "📘"], ["Tuesday", "on", "🎨"], ["Friday", "on", "🎉"], ["Sunday", "on", "👵"], ["Saturday", "on", "😴"],
+    ["my birthday", "on", "🎂"], ["Christmas Day", "on", "🎄"], ["1st September", "on", "🏫"], ["5th May", "on", "🌷"],
+    ["14th February", "on", "💌"], ["Monday morning", "on", "🌅"], ["Friday evening", "on", "🍕"], ["New Year's Day", "on", "🎊"],
+    ["Easter Sunday", "on", "🥚"], ["school days", "on", "🎒"],
+    ["7 o'clock", "at", "⏰"], ["half past six", "at", "🕡"], ["noon", "at", "🕛"], ["midnight", "at", "🎆"], ["night", "at", "🌙"],
+    ["the weekend", "at", "🏖️"], ["lunchtime", "at", "🍽️"], ["breakfast", "at", "🍳"], ["5 o'clock", "at", "🕔"],
+    ["sunset", "at", "🌇"], ["sunrise", "at", "🌄"], ["ten o'clock", "at", "🕙"], ["half past eight", "at", "🕣"],
+    ["summer", "in", "☀️"], ["winter", "in", "❄️"], ["spring", "in", "🌸"], ["autumn", "in", "🍂"],
+    ["May", "in", "🌼"], ["July", "in", "🍉"], ["December", "in", "⛄"], ["October", "in", "🎃"], ["January", "in", "🥶"],
+    ["2026", "in", "🎆"], ["2015", "in", "👶"], ["the morning", "in", "🥣"], ["the afternoon", "in", "🌤️"], ["the evening", "in", "🌆"],
+  ];
+  const WHY = {
+    in: "місяць, пора року, рік або частина дня → IN",
+    on: "день тижня, дата або свято → ON",
+    at: "точний час, night, the weekend → AT",
+  };
+  const START_TIME = 60;
+  let BEST = 0;
+  try { BEST = +localStorage.getItem("time-sort-best") || 0; } catch (e) {}
+
+  const $ = id => document.getElementById(id);
+  const card = $("card"), fix = $("fix");
+  let deck, cur, timeLeft, score, tries, streak, tick, busy, mistakes, counts;
+
+  function start() {
+    document.querySelector(".result")?.classList.remove("show");
+    $("start").hidden = true;
+    $("game").hidden = false;
+    deck = shuffle(WORDS); timeLeft = START_TIME; score = 0; tries = 0; streak = 0; mistakes = []; counts = { in: 0, on: 0, at: 0 };
+    document.querySelectorAll(".bucket .cnt").forEach(c => c.textContent = 0);
+    fix.innerHTML = "&nbsp;";
+    updHud();
+    next();
+    clearInterval(tick);
+    tick = setInterval(() => { timeLeft -= 0.25; if (timeLeft <= 0) end(); updHud(); }, 250);
+  }
+  function updHud() {
+    const t = Math.max(0, Math.ceil(timeLeft));
+    $("time").textContent = "⏱ " + t;
+    $("time").classList.toggle("low", t <= 10);
+    $("bar").style.width = Math.min(100, Math.max(0, timeLeft / START_TIME * 100)) + "%";
+    $("score").textContent = "✅ " + score;
+    $("streak").textContent = "🔥 " + streak;
+  }
+  function next() {
+    if (!deck.length) deck = shuffle(WORDS);
+    cur = deck.pop();
+    card.className = "card enter";
+    card.querySelector(".e").textContent = cur[2];
+    card.querySelector(".w").innerHTML = `<i>___</i> ${cur[0]}`;
+    busy = false;
+  }
+  function answer(p) {
+    if (busy || timeLeft <= 0) return;
+    busy = true; tries++;
+    const btn = document.querySelector(`.bucket[data-p="${p}"]`);
+    btn.classList.add("hit"); setTimeout(() => btn.classList.remove("hit"), 120);
+    const [w, ok] = cur;
+    if (p === ok) {
+      score++; streak++; counts[p]++;
+      btn.querySelector(".cnt").textContent = counts[p];
+      let bonus = "";
+      if (streak % 5 === 0) { timeLeft += 3; bonus = ` <span class="plus">🔥 +3 s</span>`; }
+      fix.innerHTML = `✅ <b>${ok} ${w}</b>${bonus}`;
+      card.classList.remove("enter"); card.classList.add("fly-" + p);
+      updHud();
+      setTimeout(next, 330);
+    } else {
+      streak = 0; timeLeft -= 3;
+      mistakes.push([w, ok]);
+      card.classList.remove("enter"); card.classList.add("bad"); flash(card, "shake");
+      card.querySelector(".w").innerHTML = `<span style="color:var(--green)">${ok}</span> ${w}`;
+      fix.innerHTML = `❌ <b>${ok} ${w}</b> — <span class="ua">${WHY[ok]}</span>`;
+      updHud();
+      setTimeout(() => { if (timeLeft > 0) next(); }, 1500);
+    }
+  }
+  function end() {
+    clearInterval(tick); timeLeft = 0; busy = true;
+    const isBest = score > BEST;
+    if (isBest) { BEST = score; try { localStorage.setItem("time-sort-best", score); } catch (e) {} }
+    const stars = score >= 25 ? 3 : score >= 15 ? 2 : score >= 8 ? 1 : 0;
+    let box = document.querySelector(".result");
+    if (!box) { box = document.createElement("div"); box.className = "result"; document.body.appendChild(box); }
+    const uniq = [...new Map(mistakes.map(m => [m[0], m])).values()];
+    box.innerHTML = `<div class="box">
+        <div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? "" : "off"}">⭐</span>`).join("")}</div>
+        <h2>${["Try again!", "Good!", "Great job!", "Excellent!"][stars]}</h2>
+        <p>✅ ${score} правильних з ${tries}<br><span class="best">${isBest ? "🏆 Новий рекорд!" : "🏆 Рекорд: " + BEST}</span></p>
+        ${uniq.length ? `<div class="mist">Запам'ятай:<br>${uniq.map(([w, ok]) => `<b>${ok}</b> ${w}`).join("<br>")}</div>` : ""}
+        <button class="btn green" id="again">Play again</button>
+      </div>`;
+    box.classList.add("show");
+    box.querySelector("#again").addEventListener("click", start);
+  }
+
+  $("go").addEventListener("click", start);
+  document.querySelectorAll(".bucket").forEach(b => b.addEventListener("click", () => answer(b.dataset.p)));
+  document.addEventListener("keydown", e => {
+    const p = { "1": "in", "2": "on", "3": "at", i: "in", o: "on", a: "at" }[e.key.toLowerCase()];
+    if (p && !$("game").hidden) answer(p);
+  });
+</script>
+</body>
+</html>

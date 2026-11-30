@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dictation — School words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/school.css">
+<style>
+  .bigsnd { width: clamp(90px, 16vh, 130px); height: clamp(90px, 16vh, 130px); border-radius: 50%; border: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #ffe08a, var(--yellow)); color: #1a1a1a; display: grid; place-items: center;
+    box-shadow: 0 8px 0 #c79a1c, 0 14px 30px #0006; margin: 6px 0 14px; }
+  .bigsnd:active { transform: translateY(4px); box-shadow: 0 4px 0 #c79a1c; }
+  .bigsnd svg { width: 46%; height: 46%; }
+  .hintbox { min-height: clamp(70px, 14vh, 120px); display: grid; place-items: center; }
+  .hintbox .photo { height: clamp(70px, 14vh, 120px); margin: 0; border: 0; background: none; aspect-ratio: auto; font-size: clamp(56px, 11vh, 96px); }
+  .hintbox .photo.daypic { width: min(260px, 70vw); }
+  .typerow .btn { padding: 12px 18px; }
+  .modes { display: flex; gap: 8px; justify-content: center; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Dicta<span class="accent">tion</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task">Listen and write the word. <span class="ua">Послухай і напиши слово.</span></p>
+  <button class="bigsnd" id="say" aria-label="Listen"></button>
+  <div class="hintbox" id="hint"></div>
+  <div class="typerow">
+    <input class="typein" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…">
+    <button class="btn green" id="check">OK</button>
+  </div>
+  <div class="row2" style="margin-top:10px"><button class="btn ghost" id="help">💡 Підказка</button></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/school.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  $("say").innerHTML = ICON_SOUND;
+  let cur = null, list = null, g = null, hintLevel = 0, done = false;
+
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => (list = shuffle(SCHOOL_WORDS)),
+    render(w, game) {
+      g = game; cur = w; hintLevel = 0; done = false;
+      $("hint").innerHTML = "";
+      $("inp").value = ""; $("inp").className = "typein"; $("inp").readOnly = false;
+      $("inp").focus();
+      setTimeout(() => speak(w.en, .75), 300);
+    },
+  });
+
+  function check() {
+    if (!cur || done || g.busy) return;
+    const v = $("inp").value.trim();
+    if (!v) return;
+    done = true; $("inp").readOnly = true;
+    const msg = `<b>${cur.en}</b> <span class="ua">— ${cur.ua}</span>`;
+    if (v.toLowerCase() === cur.en.toLowerCase()) {
+      $("inp").classList.add("right"); flash($("inp"), "pop");
+      g.right(hintLevel ? `${msg} (з підказкою)` : msg, cur.en);
+    } else {
+      $("inp").classList.add("wrong"); flash($("inp"), "shake");
+      $("hint").innerHTML = schoolPic(cur);
+      list.push(cur); // the word comes back at the end
+      g.wrong(`Not <b>${v}</b>. Правильно: ${msg} — це слово ще повториться`, cur.en);
+    }
+  }
+  $("check").addEventListener("click", check);
+  $("inp").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  $("say").addEventListener("click", () => { if (cur) speak(cur.en, .65); $("inp").focus(); });
+  $("help").addEventListener("click", () => {
+    if (!cur || done) return;
+    hintLevel++;
+    if (hintLevel === 1) $("hint").innerHTML = schoolPic(cur);
+    else $("hint").innerHTML = schoolPic(cur) + `<div class="hintline">${[...cur.en].map((c, i) => i === 0 || i === cur.en.length - 1 ? `<b>${c}</b>` : "_").join(" ")}</div>`;
+    $("inp").focus();
+  });
+</script>
+</body>
+</html>

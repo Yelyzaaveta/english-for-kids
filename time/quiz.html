@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>In · On · At Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<style>
+  .big { font-size: clamp(60px, 14vh, 110px); line-height: 1; margin: 4px 0 2px; }
+  .gap { display: inline-block; min-width: 2.4em; border-bottom: 3px solid var(--purple); text-align: center; color: var(--purple); font-weight: 700; }
+  .qline { border-left-color: var(--purple); }
+  .qline .txt { font-size: clamp(22px, 4.2vh, 34px); }
+  .qline .txt b { color: var(--purple); }
+  .answers { grid-template-columns: repeat(3, 1fr); width: min(520px, 100%); margin-top: 6px; }
+  .ans:hover { border-color: var(--purple); }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>In · On · At <span class="accent">Quiz</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task">Choose the right word. <span class="ua">Обери правильне слово.</span></p>
+  <div class="big" id="pic"></div>
+  <div class="qline"><span class="txt" id="q"></span><button class="snd" id="say" aria-label="Listen" data-icon="sound"></button></div>
+  <div class="answers" id="answers"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script>
+  // [sentence with ___, answer, why, picture]
+  const ITEMS = [
+    ["I get up ___ 7 o'clock.", "at", "точний час → at", "⏰"],
+    ["School starts ___ half past eight.", "at", "точний час → at", "🏫"],
+    ["We have lunch ___ noon.", "at", "noon (полудень) → at", "🍽️"],
+    ["Owls hunt ___ night.", "at", "запам'ятай: at night", "🦉"],
+    ["We watch fireworks ___ midnight.", "at", "midnight → at", "🎆"],
+    ["I play football ___ the weekend.", "at", "запам'ятай: at the weekend", "⚽"],
+    ["The film starts ___ 6 o'clock.", "at", "точний час → at", "🎬"],
+    ["Cartoons start ___ five o'clock.", "at", "точний час → at", "📺"],
+    ["I have breakfast ___ the morning.", "in", "частина дня → in", "🥣"],
+    ["Max does homework ___ the afternoon.", "in", "частина дня → in", "📚"],
+    ["We watch TV ___ the evening.", "in", "частина дня → in", "📺"],
+    ["It snows ___ winter.", "in", "пора року → in", "❄️"],
+    ["Flowers grow ___ spring.", "in", "пора року → in", "🌸"],
+    ["We go to the sea ___ summer.", "in", "пора року → in", "🏖️"],
+    ["Leaves fall ___ autumn.", "in", "пора року → in", "🍂"],
+    ["My birthday is ___ May.", "in", "місяць → in", "🎂"],
+    ["It is very cold ___ January.", "in", "місяць → in", "🥶"],
+    ["Max was born ___ 2015.", "in", "рік → in", "👶"],
+    ["Halloween is ___ October.", "in", "місяць → in", "🎃"],
+    ["We have English ___ Monday.", "on", "день тижня → on", "📘"],
+    ["I visit Granny ___ Sunday.", "on", "день тижня → on", "👵"],
+    ["We go swimming ___ Friday.", "on", "день тижня → on", "🏊"],
+    ["School starts ___ 1st September.", "on", "дата → on", "🏫"],
+    ["My party is ___ 5th May.", "on", "дата → on", "🎈"],
+    ["We get presents ___ Christmas Day.", "on", "особливий день → on", "🎄"],
+    ["I get a cake ___ my birthday.", "on", "особливий день → on", "🎂"],
+    ["We play chess ___ Saturday morning.", "on", "є день тижня → on", "♟️"],
+    ["Mum makes pancakes ___ Sunday morning.", "on", "є день тижня → on", "🥞"],
+    ["Valentine's Day is ___ 14th February.", "on", "дата → on", "💌"],
+    ["I don't go to school ___ Saturday.", "on", "день тижня → on", "😴"],
+  ];
+
+  heartsGame({
+    hearts: 4,
+    makeRounds: () => {
+      // 4 of each preposition + 3 random = 15 questions
+      const by = p => sample(ITEMS.filter(it => it[1] === p), 4);
+      const picked = [...by("in"), ...by("on"), ...by("at")];
+      const rest = ITEMS.filter(it => !picked.includes(it));
+      return shuffle([...picked, ...sample(rest, 3)]);
+    },
+    render([s, ans, why, pic], g) {
+      const q = document.getElementById("q");
+      document.getElementById("pic").textContent = pic;
+      q.innerHTML = s.replace("___", `<span class="gap">?</span>`);
+      document.getElementById("say").onclick = () => speak(s.replace("___", "…"));
+      const box = document.getElementById("answers");
+      box.innerHTML = ["in", "on", "at"].map(o => `<button class="ans">${o}</button>`).join("");
+      box.querySelectorAll(".ans").forEach(b => b.addEventListener("click", () => {
+        if (g.busy) return;
+        box.querySelectorAll(".ans").forEach(x => { x.disabled = true; if (x.textContent === ans) x.classList.add("right"); });
+        const full = s.replace("___", ans);
+        q.innerHTML = s.replace("___", `<b>${ans}</b>`);
+        document.getElementById("say").onclick = () => speak(full);
+        const msg = `<b>${full}</b> <span class="ua">(${why})</span>`;
+        if (b.textContent === ans) { flash(b, "pop"); g.right(msg, full); }
+        else { b.classList.add("wrong"); flash(b, "shake"); g.wrong(msg, full); }
+      }));
+    },
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Say it! — School words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/school.css">
+<style>
+  .modes { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .fc {
+    width: min(420px, 100%); min-height: clamp(250px, 46vh, 400px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 16px; border-radius: 22px; cursor: pointer;
+    background: linear-gradient(180deg, var(--card-top), var(--card)); border: 2px solid var(--card-edge);
+  }
+  .fc .photo { margin: 0; border: 0; background: none; height: min(24vh, 48vw); aspect-ratio: auto; }
+  .fc .uaw { font-size: clamp(20px, 3.4vh, 28px); color: var(--yellow); font-weight: 700; }
+  .fc .enw { font-size: clamp(36px, 7vh, 60px); font-weight: 800; color: var(--green); letter-spacing: 1px; min-height: 1.2em; }
+  .fc .enw.big { color: var(--text); }
+  .fc .q { font-size: clamp(15px, 2.4vh, 18px); color: var(--muted); }
+  .row2 { display: flex; gap: 12px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .count { color: var(--muted); font-weight: 700; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Say <span class="accent">it!</span></h1>
+</header>
+
+<main>
+  <div class="modes">
+    <button class="pill active" data-m="say">🖼️ → скажи англійською</button>
+    <button class="pill" data-m="read">🔤 → що це означає?</button>
+  </div>
+  <p class="task" id="task"></p>
+  <div class="fc" id="card"></div>
+  <div class="row2" id="btns"></div>
+  <div class="count" id="count"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/school.js"></script>
+<script>
+  let mode = "say", deck, cur, open, known, firstTry, seen;
+  const $ = id => document.getElementById(id);
+
+  function start() {
+    document.querySelector(".result")?.classList.remove("show");
+    deck = shuffle(SCHOOL_WORDS); known = 0; firstTry = 0; seen = new Set();
+    show();
+  }
+  function show() {
+    if (!deck.length) {
+      showResult({ score: firstTry, total: SCHOOL_WORDS.length, onAgain: start, extra: "з першого разу" });
+      return;
+    }
+    cur = deck[0]; open = false;
+    $("task").innerHTML = mode === "say"
+      ? `Подивись і скажи слово вголос. <span class="ua">Потім натисни на картку.</span>`
+      : `Прочитай слово і скажи, що воно означає. <span class="ua">Потім натисни на картку.</span>`;
+    $("card").innerHTML = mode === "say"
+      ? `${schoolPic(cur)}<div class="uaw">${cur.ua}</div><div class="enw">?</div><div class="q">👆 перевірити</div>`
+      : `<div class="enw big">${cur.en}</div><div class="q">👆 перевірити</div>`;
+    $("btns").innerHTML = "";
+    $("count").textContent = `Знаю: ${known} / ${SCHOOL_WORDS.length}`;
+    if (mode === "read") speak(cur.en, .8);
+  }
+  function reveal() {
+    if (open || !cur) return;
+    open = true;
+    $("card").innerHTML = `${schoolPic(cur)}<div class="enw">${cur.en}</div><div class="uaw">${cur.ua}</div>`;
+    speak(cur.en, .8);
+    $("btns").innerHTML = `<button class="btn green" id="yes">✅ Знаю</button><button class="btn yellow" id="no">🔁 Ще раз</button>
+      <button class="btn ghost" id="again" data-icon="sound">Listen</button>`;
+    $("again").insertAdjacentHTML("afterbegin", ICON_SOUND);
+    $("yes").onclick = () => { if (!seen.has(cur.en)) firstTry++; known++; deck.shift(); show(); };
+    $("no").onclick = () => { seen.add(cur.en); deck.push(deck.shift()); show(); };
+    $("again").onclick = () => speak(cur.en, .7);
+  }
+  $("card").addEventListener("click", reveal);
+  document.querySelectorAll(".modes .pill").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".modes .pill").forEach(x => x.classList.toggle("active", x === b));
+    mode = b.dataset.m; start();
+  }));
+  $("restart").addEventListener("click", start);
+  start();
+</script>
+</body>
+</html>

@@ -49,6 +49,13 @@ house/                   — блок «Where is …?» (3 клас). У кож�
   build-sentence.html   — збери речення зі слів за малюнком ("The cat is on the sofa.")
   type-it.html          — надрукуй слово за картинкою або на слух
   put-it.html           — перетягни кота / собаку / м'яч / книгу: "Put the ball under the chair."
+school/                  — блок «School Timetable» (3 клас): 15 слів із підручника (farm, party, car, Art, fat, rabbit, Maths, new, Music, computer, Tuesday, bird, thirteen, birthday, Thursday) + 5 речень з дошки "I have got English on Tuesday." — підготовка до диктанту. Дані в assets/school.js, стилі assets/school.css
+  flashcards.html       — Say it!: картинка → скажи слово вголос → натисни й перевір (або навпаки: прочитай слово → що означає); «Знаю» / «Ще раз»
+  match.html            — з'єднай слово з перекладом (3 раунди по 5)
+  missing-letters.html  — впиши пропущені букви (саме ті, що виділені в підручнику: ar, a, ew, u, ue, ir, ur)
+  dictation.html        — диктант: звучить слово → напиши; підказка (картинка, перша/остання буква); помилкове слово повторюється в кінці
+  timetable.html        — 5 речень: вивчити (з озвучкою і режимом «сховати уроки / дні / все»), потім гра: який урок у який день, що в тебе в четвер, яке речення правильне
+  build-sentence.html   — збери речення з карток (з картинкою → лише з перекладом) → напиши речення сам
 body/                    — блок «Parts of the Body» (5 клас), дані й малюнки в assets/body.js
   body-parts.html       — 3 аркуші А4 для друку в зеленому стилі: слова з картинками, пропущені букви + з'єднування, тексти "hurt his knee" + питання
   touch-your.html       — "Touch your head!" з відліком: Easy 10 с / Hard 5 с, без підказок (звук можна ввімкнути)
@@ -62,6 +69,10 @@ food/                    — блок «Food» (5 клас, Unit 6): 21 слов
   forgot.html           — Max Forgot!: запам'ятай список мами → що Макс забув покласти в пакет
   some-much-many.html   — is / are, much / many, a / an / some
   match.html            — з'єднай картинку зі словом
+time/                    — блок «In · On · At» — прийменники часу (5 клас), за відео Green Forest «Прийменники часу: IN, ON, AT». Герої Max і кіт Aslan
+  workbook.html         — воркбук: 9 аркушів А4 у фіолетовому стилі: піраміда IN/ON/AT + правила з картинками, приклади + «Watch out!», розподіли в таблицю, обведи, Max's Day + годинники, з'єднай, розклад Макса, текст + True/False, знайди помилку, зайве слово, загадки, філворд, про себе
+  quiz.html             — вибери in / on / at у реченні (сердечка, озвучка, пояснення чому)
+  sort.html             — Time Sort: розклади слова по кошиках IN / ON / AT за 60 секунд (помилка −3 с, 5 поспіль +3 с, рекорд)
 words/
   picture-match.html    — з'єднай картинку зі словом
   colours.html          — знайди колір
