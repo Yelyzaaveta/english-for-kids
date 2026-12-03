@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Write the Time — Unit 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style></style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Write the <span class="accent">Time</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task"></p>
+  <span class="lvl" id="lvl"></span><div id="stage" style="width:100%; display:flex; flex-direction:column; align-items:center"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script>
+
+  const stage = document.getElementById("stage"), task = document.getElementById("task");
+  // 8 x clock -> write the sentence, 4 x sentence -> write the digits
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => { const ts = timeList(12, 6); return ts.map((t, i) => ({ t, mode: i < 8 ? "words" : "digits" })); },
+    render({ t, mode }, g) {
+      const say = timePhrase(t), want = u7norm(say).replace(/^its /, "");
+      document.getElementById("lvl").textContent = mode === "words" ? "LEVEL 1 · словами" : "LEVEL 2 · цифрами";
+      if (mode === "words") {
+        task.innerHTML = `Write the time in English. <span class="ua">Напиши, котра година: It's …</span>`;
+        stage.innerHTML = `<div class="clockbox">${clockSVG(t.h, t.m)}</div>
+          <div class="typerow"><input class="typein wide" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="It's …"></div>`;
+      } else {
+        task.innerHTML = `Write the time with numbers. <span class="ua">Напиши час цифрами, наприклад 7:30.</span>`;
+        stage.innerHTML = `<div class="bigq"><b>${say}</b></div>
+          <div class="typerow"><input class="typein wide" id="inp" autocomplete="off" inputmode="numeric" spellcheck="false" placeholder="__:__"></div>`;
+      }
+      stage.insertAdjacentHTML("beforeend", `<button class="btn green" id="ok" style="margin-top:10px">OK</button>`);
+      const inp = document.getElementById("inp");
+      inp.focus();
+      const ok = v => {
+        if (mode === "digits") { const m = v.trim().match(/^(\d{1,2})\s*[:.\s]?\s*(\d{2})$/); return !!m && +m[1] % 12 === t.h % 12 && +m[2] === t.m; }
+        return u7norm(v).replace(/^its /, "") === want;
+      };
+      const check = () => {
+        if (g.busy || !inp.value.trim()) return;
+        inp.readOnly = true;
+        const msg = `<b>${say}</b> (${digital(t)})`;
+        if (ok(inp.value)) { inp.classList.add("right"); g.right(msg, say); }
+        else { inp.classList.add("wrong"); flash(inp, "shake"); g.wrong(`Правильно: ${msg}`, say); }
+      };
+      document.getElementById("ok").onclick = check;
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    },
+  });
+
+</script>
+</body>
+</html>

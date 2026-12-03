@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crossword — Unit 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  main { justify-content: flex-start; }
+  main > * { flex: none; }
+  .cwrap { display: flex; flex-wrap: wrap; gap: 18px 28px; justify-content: center; align-items: flex-start; width: min(1000px, 100%); margin: auto 0; padding: 6px 0; }
+  .cwgrid { display: grid; gap: 2px; }
+  .blank { width: var(--cs); height: var(--cs); }
+  .cell { position: relative; width: var(--cs); height: var(--cs); }
+  .cell input { width: 100%; height: 100%; padding: 0; text-align: center; text-transform: uppercase; font: inherit; font-weight: 800; font-size: calc(var(--cs) * .56);
+    border-radius: 6px; border: 2px solid var(--card-edge); background: linear-gradient(180deg, #fff, #e6e1f5); color: #2f1a63; caret-color: #c2418c; outline: none; }
+  .cell i { position: absolute; left: 3px; top: 1px; font-size: calc(var(--cs) * .27); font-style: normal; font-weight: 700; color: #5b34a8; z-index: 1; pointer-events: none; line-height: 1.1; }
+  .cell.hl input { background: #ffe9a8; border-color: var(--yellow); }
+  .cell.act input { background: #fff; border-color: #c2418c; box-shadow: 0 0 0 3px #c2418c66; }
+  .cell.bad input { background: #ffd0d2; border-color: var(--red); color: #a3141a; }
+  .cell.ok input { background: #c7f5d9; border-color: var(--green); color: #0b5a2a; }
+  .clues { display: flex; gap: 18px; flex-wrap: wrap; flex: 1; min-width: 240px; max-width: 420px; }
+  .clues > div { flex: 1; min-width: 190px; }
+  .clues h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .clue { display: block; width: 100%; text-align: left; font: inherit; font-size: clamp(14px, 2.2vh, 17px); color: var(--text); background: none; border: 0; border-left: 3px solid transparent; padding: 4px 8px; cursor: pointer; border-radius: 6px; }
+  .clue b { color: var(--yellow); margin-right: 4px; } .clue small { color: var(--muted); }
+  .clue:hover { background: var(--card); } .clue.on { background: var(--card); border-left-color: var(--yellow); }
+  .explain .bad { color: var(--red); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1><span class="accent">Crossword</span></h1>
+</header>
+
+<main>
+  
+  <p class="task" id="task">Solve the crossword. <span class="ua">Кросворд: підказки — українською, відповіді — англійською.</span></p>
+  <div class="cwrap"><div class="cwgrid" id="cw"></div><div class="clues" id="clues"></div></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn green" id="check">Check</button><button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script>
+
+  const CW = [
+    ["breakfast", "сніданок"], ["dinner", "вечеря"], ["lunch", "обід"], ["shower", "душ"], ["school", "школа"],
+    ["walk", "йти пішки"], ["wash", "мити, вмивати"], ["face", "обличчя"], ["bed", "ліжко"], ["bus", "автобус"],
+    ["catch", "ловити; сісти (на автобус)"], ["dressed", "одягнений"], ["quarter", "чверть"], ["half", "половина"],
+    ["past", "після (хвилини 1–30)"], ["clock", "годинник"], ["twenty", "двадцять"],
+  ];
+  // greedy crossword builder: tries many random orders, keeps the grid with the most words
+  function build(list, tries = 300) {
+    let best = null;
+    for (let a = 0; a < tries; a++) {
+      const words = shuffle(list).slice(0, 13).sort((x, y) => y[0].length - x[0].length + (Math.random() - .5) * 3);
+      const grid = new Map(), placed = [];
+      const at = (r, c) => grid.get(r + "," + c);
+      const fits = (w, r, c, dir) => {
+        const dr = dir === "d" ? 1 : 0, dc = dir === "a" ? 1 : 0;
+        if (at(r - dr, c - dc) || at(r + dr * w.length, c + dc * w.length)) return -1;
+        let cross = 0;
+        for (let i = 0; i < w.length; i++) {
+          const rr = r + dr * i, cc = c + dc * i, cur = at(rr, cc);
+          if (cur) { if (cur !== w[i]) return -1; cross++; }
+          else if (at(rr + dc, cc + dr) || at(rr - dc, cc - dr)) return -1;   // would touch a neighbour sideways
+        }
+        return cross;
+      };
+      const put = (w, r, c, dir) => { for (let i = 0; i < w.length; i++) grid.set((r + (dir === "d" ? i : 0)) + "," + (c + (dir === "a" ? i : 0)), w[i]); placed.push({ w, r, c, dir }); };
+      put(words[0][0], 0, 0, "a");
+      for (const [w] of words.slice(1)) {
+        let opts = [];
+        for (const p of placed) for (let i = 0; i < p.w.length; i++) for (let j = 0; j < w.length; j++) {
+          if (p.w[i] !== w[j]) continue;
+          const dir = p.dir === "a" ? "d" : "a";
+          const r = p.dir === "a" ? p.r - j : p.r + i, c = p.dir === "a" ? p.c + i : p.c - j;
+          const x = fits(w, r, c, dir);
+          if (x >= 1 && !placed.some(q => q.w === w)) opts.push({ r, c, dir, x });
+        }
+        if (opts.length) { const m = Math.max(...opts.map(o => o.x)); const o = pick(opts.filter(o => o.x === m)); put(w, o.r, o.c, o.dir); }
+      }
+      const size = pl => Math.max(...pl.map(p => p.r + (p.dir === "d" ? p.w.length : 1))) - Math.min(...pl.map(p => p.r))
+        + Math.max(...pl.map(p => p.c + (p.dir === "a" ? p.w.length : 1))) - Math.min(...pl.map(p => p.c));   // half-perimeter: smaller = tighter grid
+      if (!best || placed.length > best.length || (placed.length === best.length && size(placed) < size(best))) best = placed;
+    }
+    return best;
+  }
+
+  let sol, cells, words, dir, cur, wrongChecks, solved;
+  const $ = id => document.getElementById(id);
+
+  function newGame() {
+    document.querySelector(".result")?.classList.remove("show");
+    const placed = build(CW);
+    const r0 = Math.min(...placed.map(p => p.r)), c0 = Math.min(...placed.map(p => p.c));
+    words = placed.map(p => ({ ...p, r: p.r - r0, c: p.c - c0, clue: CW.find(x => x[0] === p.w)[1] }));
+    words.sort((a, b) => a.r - b.r || a.c - b.c || (a.dir < b.dir ? -1 : 1));
+    let n = 0, last = "";
+    words.forEach(w => { const k = w.r + "," + w.c; if (k !== last) { n++; last = k; } w.n = n; });
+    const R = Math.max(...words.map(w => w.r + (w.dir === "d" ? w.w.length : 1))), C = Math.max(...words.map(w => w.c + (w.dir === "a" ? w.w.length : 1)));
+    cells = new Map();
+    words.forEach((w, wi) => [...w.w].forEach((ch, i) => {
+      const r = w.r + (w.dir === "d" ? i : 0), c = w.c + (w.dir === "a" ? i : 0), k = r + "," + c;
+      const cell = cells.get(k) || { r, c, ch, w: {} };
+      cell.w[w.dir] = wi; if (i === 0) cell.n = w.n;
+      cells.set(k, cell);
+    }));
+    const cs = Math.max(20, Math.min(42, Math.floor((Math.min(document.querySelector("main").clientWidth, 1000) - 36) / C) - 2));
+    $("cw").style.setProperty("--cs", cs + "px");
+    $("cw").style.gridTemplateColumns = `repeat(${C}, var(--cs))`;
+    $("cw").innerHTML = Array.from({ length: R * C }, (_, i) => {
+      const r = Math.floor(i / C), c = i % C, cell = cells.get(r + "," + c);
+      return cell ? `<div class="cell" data-k="${r},${c}">${cell.n ? `<i>${cell.n}</i>` : ""}<input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="letter"></div>` : `<div class="blank"></div>`;
+    }).join("");
+    for (const cell of cells.values()) {
+      cell.el = document.querySelector(`[data-k="${cell.r},${cell.c}"]`); cell.inp = cell.el.querySelector("input");
+      cell.inp.addEventListener("focus", () => select(cell));
+      cell.inp.addEventListener("pointerdown", () => { if (cur === cell && cell.w.a !== undefined && cell.w.d !== undefined) { dir = dir === "a" ? "d" : "a"; select(cell); } });
+      cell.inp.addEventListener("keydown", e => {
+        const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+        if (step) { const nx = cells.get((cell.r + step[0]) + "," + (cell.c + step[1])); if (nx) { dir = step[0] ? "d" : "a"; nx.inp.focus(); } e.preventDefault(); }
+        else if (e.key === "Backspace" && !cell.inp.value) { const p = shift(cell, -1); if (p) { p.inp.value = ""; p.inp.focus(); } }
+      });
+      cell.inp.addEventListener("input", () => {
+        const v = cell.inp.value.trim().slice(-1).toUpperCase();
+        cell.inp.value = /^[A-Z]$/.test(v) ? v : "";
+        cell.el.classList.remove("bad");
+        if (cell.inp.value) { const nx = shift(cell, 1); if (nx) nx.inp.focus(); }
+      });
+    }
+    $("clues").innerHTML = ["a", "d"].map(dd => `<div><h3>${dd === "a" ? "➡ Across" : "⬇ Down"}</h3>${words.map((w, wi) => w.dir === dd
+      ? `<button class="clue" data-w="${wi}"><b>${w.n}</b> ${w.clue} <small>(${w.w.length})</small></button>` : "").join("")}</div>`).join("");
+    document.querySelectorAll(".clue").forEach(b => b.addEventListener("click", () => {
+      const w = words[+b.dataset.w]; dir = w.dir; cells.get(w.r + "," + w.c).inp.focus();
+    }));
+    wrongChecks = 0; solved = false; cur = null; dir = "a";
+    $("explain").innerHTML = `${words.length} слів. Натисни клітинку й пиши.`;
+    words.length && cells.get(words[0].r + "," + words[0].c).inp.focus();
+  }
+  // cell dx steps further along the current word (or null)
+  function shift(cell, dx) {
+    const wi = cell.w[dir]; if (wi === undefined) return null;
+    const w = words[wi], i = (dir === "a" ? cell.c - w.c : cell.r - w.r) + dx;
+    return i < 0 || i >= w.w.length ? null : cells.get((w.r + (dir === "d" ? i : 0)) + "," + (w.c + (dir === "a" ? i : 0)));
+  }
+  function select(cell) {
+    cur = cell;
+    if (cell.w[dir] === undefined) dir = dir === "a" ? "d" : "a";
+    cells.forEach(c => c.el.classList.remove("hl", "act"));
+    const w = words[cell.w[dir]];
+    [...w.w].forEach((_, i) => cells.get((w.r + (dir === "d" ? i : 0)) + "," + (w.c + (dir === "a" ? i : 0))).el.classList.add("hl"));
+    cell.el.classList.add("act");
+    document.querySelectorAll(".clue").forEach(b => b.classList.toggle("on", +b.dataset.w === cell.w[dir]));
+  }
+  function check() {
+    if (solved) return;
+    let empty = 0, bad = 0;
+    cells.forEach(c => { const v = c.inp.value.toUpperCase(); if (!v) empty++; else if (v !== c.ch.toUpperCase()) { bad++; c.el.classList.add("bad"); } else c.el.classList.remove("bad"); });
+    if (!bad && !empty) {
+      solved = true; cells.forEach(c => { c.el.classList.add("ok"); c.inp.readOnly = true; });
+      $("explain").innerHTML = `<span class="ok">✅ Excellent!</span>`;
+      showResult({ score: words.length, total: words.length + wrongChecks, onAgain: newGame, extra: wrongChecks ? `перевірок з помилками: ${wrongChecks}` : "без помилок" });
+    } else {
+      if (bad) wrongChecks++;
+      $("explain").innerHTML = bad ? `<span class="bad">❌ Червоні клітинки — помилки.</span>${empty ? ` Ще порожніх: ${empty}.` : ""}` : `Усе вірно, але ще порожніх клітинок: ${empty}.`;
+    }
+  }
+  $("check").onclick = check;
+  $("restart").onclick = newGame;
+  newGame();
+
+</script>
+</body>
+</html>

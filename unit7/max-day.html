@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Max's Day — Unit 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style></style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Max's <span class="accent">Day</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task"></p>
+  <span class="lvl" id="lvl"></span><div id="stage" style="width:100%; display:flex; flex-direction:column; align-items:center"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script>
+
+  const stage = document.getElementById("stage"), task = document.getElementById("task");
+  // [what Max does, Ukrainian, earliest hour, latest hour (12-hour clock)]
+  const DAY = [
+    ["Max gets up", "Макс встає з ліжка.", 6, 8],
+    ["Max washes his face", "Макс вмивається.", 6, 8],
+    ["Max has a shower", "Макс приймає душ.", 6, 8],
+    ["Max gets dressed", "Макс одягається.", 6, 8],
+    ["Max has breakfast", "Макс снідає.", 7, 8],
+    ["Max catches the bus to school", "Макс сідає на автобус до школи.", 7, 8],
+    ["Max walks to school", "Макс іде до школи пішки.", 7, 8],
+    ["Max has lunch", "Макс обідає.", 12, 14],
+    ["Max has dinner", "Макс вечеряє.", 5, 7],
+    ["Max goes to bed", "Макс іде спати.", 8, 10],
+  ];
+  const EXTRA = ["on", "in", "the", "is", "are", "your", "at", "quarter", "half", "five", "to", "past"];
+  function make(d) {
+    const h = d[2] + Math.floor(Math.random() * (d[3] - d[2] + 1)), t = { h: h > 12 ? h - 12 : h, m: pick(TOPIC_MIN) };
+    return { d, t, text: `${d[0]} at ${timeTail(t.h, t.m)}.` };
+  }
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => [...shuffle(DAY).slice(0, 6).map(d => ({ ...make(d), lvl: 1 })), ...shuffle(DAY).slice(0, 6).map(d => ({ ...make(d), lvl: 2 }))],
+    render({ d, t, text, lvl }, g) {
+      const words = text.split(" ");
+      document.getElementById("lvl").textContent = lvl === 1 ? "LEVEL 1 · збери речення" : "LEVEL 2 · напиши речення";
+      const head = `<div class="clockbox" style="width:min(30vh,60vw)">${clockSVG(t.h, t.m)}</div><div class="ua-line">${d[1]}</div>`;
+      if (lvl === 2) {
+        task.innerHTML = `Write the sentence: what does Max do and when? <span class="ua">Напиши речення: що робить Макс і о котрій.</span>`;
+        stage.innerHTML = `${head}<div class="typerow"><input class="typein wide" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Max … at …"></div>
+          <button class="btn green" id="ok" style="margin-top:10px">OK</button>`;
+        const inp = document.getElementById("inp");
+        inp.focus();
+        const check = () => {
+          if (g.busy || !inp.value.trim()) return;
+          inp.readOnly = true;
+          if (u7norm(inp.value) === u7norm(text)) { inp.classList.add("right"); g.right(text, text); }
+          else { inp.classList.add("wrong"); flash(inp, "shake"); g.wrong(`Правильно: <b>${text}</b>`, text); }
+        };
+        document.getElementById("ok").onclick = check;
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+        return;
+      }
+      task.innerHTML = `Build the sentence. <span class="ua">Збери речення зі слів.</span>`;
+      const bare = words.map(w => w.replace(".", "").toLowerCase());
+      const extra = sample(EXTRA.filter(x => !bare.includes(x)), 2);
+      let tiles;
+      do { tiles = shuffle([...words, ...extra]); } while (tiles.slice(0, words.length).join(" ") === words.join(" "));
+      stage.innerHTML = `${head}<div class="slots words">${words.map(() => `<span class="slot"></span>`).join("")}</div>
+        <div class="tiles words">${tiles.map(w => `<button class="tile" data-w="${w}">${w}</button>`).join("")}</div>`;
+      const slots = [...stage.querySelectorAll(".slot")];
+      let pos = 0, bad = false;
+      stage.querySelectorAll(".tile").forEach(b => b.addEventListener("click", () => {
+        if (g.busy || b.classList.contains("used")) return;
+        if (b.dataset.w === words[pos]) {
+          b.classList.add("used");
+          slots[pos].textContent = b.dataset.w; slots[pos].classList.add("on");
+          if (++pos === words.length) {
+            if (bad) { document.getElementById("explain").innerHTML = `<span class="ok">✅ ${text}</span>`; speak(text); g.done(1800); }
+            else g.right(text, text);
+          }
+        } else {
+          flash(b, "shake"); b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 450);
+          if (!bad) { bad = true; g.wrong("Спробуй ще 🙂", null, { stay: true }); }
+        }
+      }));
+    },
+  });
+
+</script>
+</body>
+</html>

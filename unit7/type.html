@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Translate and Write — Unit 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style></style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Translate <span class="accent">&amp; Write</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task">Write it in English. <span class="ua">Напиши англійською. Крапки … писати не треба.</span></p>
+  <div id="stage" style="width:100%; display:flex; flex-direction:column; align-items:center"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script>
+
+  const stage = document.getElementById("stage");
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => shuffle(U7_ITEMS),
+    render(w, g) {
+      stage.innerHTML = `<div class="bigq"><b>${w.ua}</b></div>
+        <div class="typerow"><input class="typein wide" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <button class="btn green" id="ok" style="margin-top:12px">OK</button>`;
+      const inp = document.getElementById("inp");
+      inp.focus();
+      const check = () => {
+        if (g.busy || !inp.value.trim()) return;
+        inp.readOnly = true;
+        const msg = `<b>${w.en}</b> — ${w.ua}`;
+        if (u7norm(inp.value) === u7norm(w.en)) { inp.classList.add("right"); g.right(msg, w.k === "act" ? w.en : null); }
+        else { inp.classList.add("wrong"); flash(inp, "shake"); g.wrong(`Правильно: ${msg}`, w.k === "act" ? w.en : null); }
+      };
+      document.getElementById("ok").onclick = check;
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    },
+  });
+
+</script>
+</body>
+</html>

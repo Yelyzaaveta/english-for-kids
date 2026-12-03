@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What Time Is It? — Unit 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>.answers { margin-top: 6px; }</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>What <span class="accent">Time</span> Is It?</h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task">Look at the clock. <span class="ua">Подивись на годинник і вибери час.</span></p>
+  <div class="clockbox" id="clock"></div><div class="answers grid2" id="ans"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script>
+
+  // 10 times from the book's phrases, then 8 harder ones (any 5 minutes)
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => timeList(18, 10),
+    render(t, g) {
+      document.getElementById("clock").innerHTML = clockSVG(t.h, t.m);
+      const opts = shuffle([t, ...nearTimes(t)]);
+      const box = document.getElementById("ans");
+      box.innerHTML = opts.map((o, k) => `<button class="ans" data-k="${k}">${timePhrase(o)}</button>`).join("");
+      const btns = [...box.querySelectorAll(".ans")];
+      btns.forEach((b, k) => b.addEventListener("click", () => {
+        if (g.busy) return;
+        btns.forEach(x => x.disabled = true);
+        const say = timePhrase(t);
+        if (opts[k] === t) { b.classList.add("right"); g.right(`<b>${say}</b> (${digital(t)})`, say); }
+        else { b.classList.add("wrong"); flash(b, "shake"); btns[opts.indexOf(t)].classList.add("right"); g.wrong(`Правильно: <b>${say}</b> (${digital(t)})`, say); }
+      }));
+    },
+  });
+
+</script>
+</body>
+</html>

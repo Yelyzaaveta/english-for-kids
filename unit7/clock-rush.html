@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clock Rush — Unit 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  .rhud { display: flex; gap: 10px; align-items: center; width: min(620px, 100%); }
+  .chip { padding: 8px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--card-edge); font-weight: 800; font-size: 18px; white-space: nowrap; }
+  .chip.t { color: var(--yellow); min-width: 56px; text-align: center; }
+  .chip.t.low { color: var(--red); animation: pop .5s infinite; }
+  .chip.s { color: var(--green); }
+  .chip.k { color: #ff9f43; min-width: 62px; }
+  .chip.k:empty { visibility: hidden; }
+  .timebar { flex: 1; height: 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--card-edge); overflow: hidden; }
+  .timebar div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--red), var(--yellow), var(--green)); transition: width .2s linear; }
+  .cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.6vh, 14px); width: min(26vh * 2 + 24px, 100%); }
+  .cbtn { padding: 6px; border-radius: 50%; border: 3px solid transparent; background: none; cursor: pointer; transition: border-color .15s, transform .1s; }
+  .cbtn:hover { border-color: var(--yellow); } .cbtn:active { transform: scale(.97); }
+  .cbtn.right { border-color: var(--green); box-shadow: 0 0 0 4px #3ddc8466; }
+  .cbtn.wrong { border-color: var(--red); opacity: .55; }
+  .cbtn svg { display: block; width: 100%; height: auto; pointer-events: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Clock <span class="accent">Rush</span></h1>
+</header>
+
+<main>
+  
+  <p class="task" id="task">Find the clock! <span class="ua">Знайди годинник. Помилка: −5 секунд.</span></p>
+  <div class="rhud"><span class="chip t" id="t">60</span><div class="timebar"><div id="bar"></div></div><span class="chip s" id="s">0</span><span class="chip k" id="k"></span></div>
+  <div class="bigq" id="q"></div><div class="cgrid" id="grid"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script>
+
+  const START = 60;
+  let left, score, streak, timer, locked, best = +localStorage.getItem("u7rush") || 0;
+  const $ = id => document.getElementById(id);
+  function hud() {
+    $("t").textContent = Math.max(0, Math.ceil(left)); $("t").classList.toggle("low", left <= 10);
+    $("bar").style.width = Math.max(0, Math.min(100, left / START * 100)) + "%";
+    $("s").textContent = "⭐ " + score; $("k").textContent = streak >= 2 ? "🔥 " + streak : "";
+  }
+  function question() {
+    locked = false;
+    const t = randTime(Math.random() < .6 ? TOPIC_MIN : ALL_MIN);
+    const opts = shuffle([t, ...nearTimes(t)]);
+    $("q").innerHTML = `<b>${timePhrase(t)}</b>`;
+    $("grid").innerHTML = opts.map((o, k) => `<button class="cbtn" data-k="${k}">${clockSVG(o.h, o.m)}</button>`).join("");
+    const btns = [...$("grid").children];
+    btns.forEach((b, k) => b.addEventListener("click", () => {
+      if (locked || left <= 0) return;
+      locked = true;
+      if (opts[k] === t) {
+        score++; streak++; if (streak % 5 === 0) left = Math.min(START + 20, left + 3);
+        b.classList.add("right"); hud(); setTimeout(question, 250);
+      } else {
+        streak = 0; left -= 5; b.classList.add("wrong"); btns[opts.indexOf(t)].classList.add("right"); hud();
+        speak(timePhrase(t)); setTimeout(question, 1100);
+      }
+    }));
+  }
+  function end() {
+    clearInterval(timer); locked = true;
+    const rec = score > best; if (rec) { best = score; localStorage.setItem("u7rush", best); }
+    let box = document.querySelector(".result");
+    if (!box) { box = document.createElement("div"); box.className = "result"; document.body.appendChild(box); }
+    box.innerHTML = `<div class="box"><div class="stars">${rec ? "🏆" : "⏰"}</div><h2>${rec ? "New record!" : "Time's up!"}</h2>
+      <p>⭐ ${score} · best ${best}</p><button class="btn green" id="again">Play again</button></div>`;
+    box.classList.add("show");
+    box.querySelector("#again").onclick = start;
+  }
+  function start() {
+    clearInterval(timer);
+    document.querySelector(".result")?.classList.remove("show");
+    left = START; score = 0; streak = 0; hud(); question();
+    let last = Date.now();
+    timer = setInterval(() => { const n = Date.now(); left -= (n - last) / 1000; last = n; hud(); if (left <= 0) end(); }, 200);
+  }
+  $("restart").onclick = start;
+  start();
+
+</script>
+</body>
+</html>

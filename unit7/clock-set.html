@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set the Clock — Unit 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style></style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Set the <span class="accent">Clock</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task">Set the clock. <span class="ua">Постав стрілки: довгу — хвилини, коротку — години. Тягни або натискай.</span></p>
+  <div class="bigq" id="q"></div><div class="clockbox" id="clock" style="touch-action:none"></div><button class="btn green" id="ok">OK</button>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script>
+
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => timeList(12, 6),
+    render(t, g) {
+      document.getElementById("q").innerHTML = `<b>${timePhrase(t)}</b>`;
+      const box = document.getElementById("clock");
+      box.innerHTML = clockSVG(12, 0);
+      const svg = box.firstElementChild;
+      let H = 0, M = 0, drag = null;           // H = 0..11, M = 0,5,...,55
+      const angle = e => {
+        const r = svg.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+        return { a: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, d: Math.hypot(x, y) / (r.width / 2) };
+      };
+      const move = e => {
+        if (!drag) return;
+        const { a } = angle(e);
+        if (drag === "m") M = (Math.round(a / 30) * 5) % 60;
+        else H = ((Math.round((a - M * 0.5) / 30) % 12) + 12) % 12;
+        setHands(svg, H, M);
+      };
+      svg.addEventListener("pointerdown", e => {
+        if (g.busy) return;
+        drag = angle(e).d < 0.6 ? "h" : "m";       // inside = hour hand, outer ring = minute hand
+        svg.setPointerCapture(e.pointerId);
+        move(e);
+      });
+      svg.addEventListener("pointermove", move);
+      svg.addEventListener("pointerup", () => drag = null);
+      svg.addEventListener("pointercancel", () => drag = null);
+      document.getElementById("ok").onclick = () => {
+        if (g.busy) return;
+        const say = timePhrase(t);
+        if (H === t.h % 12 && M === t.m) g.right(`<b>${say}</b> (${digital(t)})`, say);
+        else { setHands(svg, t.h % 12, t.m); g.wrong(`Правильно: <b>${say}</b> (${digital(t)})`, say); }
+      };
+    },
+  });
+
+</script>
+</body>
+</html>
