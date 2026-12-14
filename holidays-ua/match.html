@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Match — Holidays in Ukraine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  main { justify-content: safe center; }
+  .many .match { width: min(900px, 100%); grid-template-columns: 1fr 1fr; gap: clamp(24px, 6vw, 70px); }
+  .many .match .col { gap: clamp(3px, .6vh, 6px); }
+  .many .mi { font-size: clamp(13px, 1.9vh, 18px); padding: clamp(3px, .6vh, 7px) 10px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Word <span class="accent">Match</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task"></p>
+  <div class="many" style="width:100%; display:flex; justify-content:center"><div id="board"></div></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script src="../assets/holidays-ua.js"></script>
+<script>
+
+  // round 1: all 14 words from the board at once; round 2: words made from them; round 3: all 14 again, Ukrainian on the left
+  const ROUNDS = [
+    { list: HU_BOARD, flip: false, t: `Match all the words. <span class="ua">З'єднай усі слова з перекладом: натисни зліва, потім справа.</span>` },
+    { list: HU_PLUS, flip: false, t: `New words from old words! <span class="ua">Похідні слова й вирази — з'єднай з перекладом.</span>` },
+    { list: HU_BOARD, flip: true, t: `Now the other way round. <span class="ua">Тепер навпаки: українською зліва.</span>` },
+  ];
+  heartsGame({
+    hearts: 6,
+    makeRounds: () => ROUNDS.map(r => ({ ...r, list: shuffle(r.list) })),
+    render(r, g) {
+      document.getElementById("task").innerHTML = r.t;
+      matchBoard(document.getElementById("board"), r.list.map(w => ({
+        left: r.flip ? w.ua : w.en, right: r.flip ? w.en : w.ua, msg: `${w.en} — ${w.ua}`, say: w.en,
+      })), g);
+    },
+  });
+
+</script>
+</body>
+</html>

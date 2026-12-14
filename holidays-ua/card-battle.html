@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card Battle — Holidays in Ukraine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  main { justify-content: safe center; }
+  .scores { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 4vw, 40px); width: min(720px, 100%); }
+  .pl { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--card-edge); font-weight: 800; font-size: clamp(16px, 2.6vh, 22px); }
+  .pl b { font-size: clamp(30px, 6vh, 52px); min-width: 1.3em; text-align: center; }
+  .pl.you { border-color: var(--green); } .pl.you b { color: var(--green); }
+  .pl.cpu { border-color: var(--red); } .pl.cpu b { color: var(--red); }
+  .pl.bump { animation: pop .45s; }
+  .vs { font-size: 28px; font-weight: 800; color: var(--muted); }
+  .table { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(16px, 5vw, 60px);
+    width: min(720px, 100%); height: clamp(170px, 30vh, 260px); margin: clamp(6px, 1.4vh, 14px) 0;
+    border-radius: 24px; background: radial-gradient(ellipse at center, #1f6b4a 0%, #134531 75%); border: 6px solid #5a3a1e; box-shadow: inset 0 0 40px #0008; }
+  .deck { position: relative; width: clamp(80px, 13vh, 120px); aspect-ratio: 5 / 7; border: 0; padding: 0; cursor: pointer; background: none; }
+  .deck .back, .deck::before, .deck::after { content: ""; position: absolute; inset: 0; border-radius: 12px;
+    background: repeating-linear-gradient(45deg, #5b34a8 0 8px, #7a4fd0 8px 16px); border: 3px solid #fff; }
+  .deck::before { transform: translate(-6px, 6px); } .deck::after { transform: translate(-3px, 3px); }
+  .deck .back { z-index: 1; display: grid; place-items: center; color: #fff; font-size: clamp(14px, 2.2vh, 18px); font-weight: 800; text-shadow: 0 2px 4px #0008; }
+  .deck:hover .back { filter: brightness(1.15); }
+  .deck.empty { visibility: hidden; }
+  .deck.hint .back { animation: pop 1s infinite; }
+  .spot { width: clamp(170px, 32vw, 280px); height: 85%; display: grid; place-items: center; }
+  .card { width: 100%; height: 100%; border-radius: 16px; background: #fffdf5; color: #2f1a63; border: 4px solid var(--yellow);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; text-align: center; box-shadow: 0 12px 30px #0007; }
+  .card .dir { font-size: 13px; font-weight: 800; letter-spacing: 1px; background: var(--purple); color: #fff; padding: 3px 10px; border-radius: 20px; }
+  .card .w { font-size: clamp(22px, 4.4vh, 38px); font-weight: 800; line-height: 1.15; }
+  .card.in { animation: throwIn .55s cubic-bezier(.2,.8,.3,1.1); }
+  .card.toyou { animation: toYou .7s ease-in forwards; } .card.tocpu { animation: toCpu .7s ease-in forwards; }
+  @keyframes throwIn { from { transform: translate(-260px, 40px) rotate(-200deg) scale(.4); opacity: .2; } to { transform: none; opacity: 1; } }
+  @keyframes toYou { to { transform: translate(-40vw, -26vh) rotate(-25deg) scale(.3); opacity: 0; } }
+  @keyframes toCpu { to { transform: translate(40vw, -26vh) rotate(25deg) scale(.3); opacity: 0; } }
+  .timebar { width: min(720px, 100%); height: 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--card-edge); overflow: hidden; }
+  .timebar div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--red), var(--yellow), var(--green)); }
+  #ans { margin-top: clamp(8px, 1.4vh, 12px); width: min(720px, 100%); }
+  #ans:empty { display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Card <span class="accent">Battle</span></h1>
+</header>
+
+<main>
+  <p class="task" id="task">Throw a card and translate the word! <span class="ua">Кинь карту й переклади. Правильно — +1 тобі, помилка — +1 комп'ютеру.</span></p>
+  <div class="scores"><div class="pl you" id="py">🧒 You <b id="sy">0</b></div><span class="vs">:</span><div class="pl cpu" id="pc"><b id="sc">0</b> Computer 🤖</div></div>
+  <div class="table"><button class="deck hint" id="deck" aria-label="throw a card"><span class="back" id="left"></span></button><div class="spot" id="spot"></div></div>
+  <div class="timebar"><div id="bar"></div></div>
+  <div class="answers two" id="ans"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script src="../assets/holidays-ua.js"></script>
+<script>
+
+  const DECK_SIZE = 20, TIME = 10;
+  const $ = id => document.getElementById(id);
+  let deck, you, cpu, card, locked, timer, t0;
+  function hud() {
+    $("sy").textContent = you; $("sc").textContent = cpu;
+    $("left").innerHTML = deck.length ? `🃏<br>${deck.length}` : "";
+    $("deck").classList.toggle("empty", !deck.length);
+  }
+  function start() {
+    clearInterval(timer);
+    document.querySelector(".result")?.classList.remove("show");
+    // half the cards English -> Ukrainian, half Ukrainian -> English
+    deck = shuffle(rounds(HU_WORDS, DECK_SIZE).map((w, i) => ({ w, dir: i % 2 ? "ua" : "en" })));
+    you = 0; cpu = 0; card = null; locked = true;
+    $("spot").innerHTML = ""; $("ans").innerHTML = ""; $("bar").style.width = "100%";
+    $("explain").innerHTML = "&nbsp;"; $("deck").classList.add("hint");
+    hud();
+  }
+  function throwCard() {
+    if (card || !deck.length) return;
+    $("deck").classList.remove("hint");
+    card = deck.pop(); locked = false; hud();
+    const { w, dir } = card, from = dir === "en" ? "en" : "ua", to = dir === "en" ? "ua" : "en";
+    $("spot").innerHTML = `<div class="card in"><span class="dir">${dir === "en" ? "EN → UA" : "UA → EN"}</span><span class="w">${w[from]}</span></div>`;
+    if (dir === "en") speak(w.en);
+    $("explain").innerHTML = "&nbsp;";
+    let pool = HU_WORDS.filter(x => x !== w && x.k === w.k);
+    const opts = shuffle([w, ...sample(pool, 3)]);
+    $("ans").innerHTML = opts.map((o, k) => `<button class="ans" data-k="${k}">${o[to]}</button>`).join("");
+    const btns = [...$("ans").children];
+    btns.forEach((b, k) => b.onclick = () => answer(opts[k] === w, b, btns[opts.indexOf(w)]));
+    t0 = Date.now(); clearInterval(timer);
+    timer = setInterval(() => {
+      const left = TIME - (Date.now() - t0) / 1000;
+      $("bar").style.width = Math.max(0, left / TIME * 100) + "%";
+      if (left <= 0) answer(false, null, btns[opts.indexOf(w)], true);
+    }, 100);
+  }
+  function answer(ok, b, rightBtn, late) {
+    if (locked) return;
+    locked = true; clearInterval(timer);
+    [...$("ans").children].forEach(x => x.disabled = true);
+    const { w } = card, msg = `<b>${w.en}</b> — ${w.ua}`;
+    if (ok) { you++; b.classList.add("right"); flash($("py"), "bump"); $("explain").innerHTML = `<span class="ok">✅ +1 тобі! ${msg}</span>`; }
+    else {
+      cpu++; b?.classList.add("wrong"); if (b) flash(b, "shake"); rightBtn.classList.add("right"); flash($("pc"), "bump");
+      $("explain").innerHTML = `<span class="bad">${late ? "⏰ Час вийшов!" : "❌"}</span> +1 комп'ютеру. Правильно: ${msg}`;
+    }
+    speak(w.en); hud();
+    setTimeout(() => {
+      $("spot").firstElementChild?.classList.add(ok ? "toyou" : "tocpu");
+      setTimeout(() => {
+        card = null; $("spot").innerHTML = ""; $("ans").innerHTML = ""; $("bar").style.width = "100%";
+        if (!deck.length) end(); else $("deck").classList.add("hint");
+      }, 650);
+    }, ok ? 900 : 2200);
+  }
+  function end() {
+    let box = document.querySelector(".result");
+    if (!box) { box = document.createElement("div"); box.className = "result"; document.body.appendChild(box); }
+    const res = you > cpu ? ["🏆", "You win!"] : you < cpu ? ["🤖", "Computer wins!"] : ["🤝", "Draw!"];
+    box.innerHTML = `<div class="box"><div class="stars">${res[0]}</div><h2>${res[1]}</h2>
+      <p>🧒 ${you} : ${cpu} 🤖</p><button class="btn green" id="again">Play again</button></div>`;
+    box.classList.add("show");
+    box.querySelector("#again").onclick = start;
+  }
+  $("deck").onclick = throwCard;
+  addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { if (!card) { e.preventDefault(); throwCard(); } } });
+  $("restart").onclick = start;
+  start();
+
+</script>
+</body>
+</html>

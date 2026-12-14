@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read & Answer — Holidays in Ukraine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  main { justify-content: safe center; }
+  .two-col { display: flex; flex-wrap: wrap; gap: clamp(12px, 2.4vw, 28px); width: min(1150px, 100%); align-items: flex-start; justify-content: center; }
+  .story { flex: 1 1 380px; max-width: 580px; background: #fffdf5; color: #2a2140; border-radius: 18px; padding: clamp(12px, 2vh, 20px) clamp(14px, 2vw, 24px);
+    border: 4px solid var(--yellow); box-shadow: 0 10px 26px #0006; user-select: text; }
+  .story h3 { margin: 0 0 6px; color: #5b34a8; font-size: clamp(20px, 3vh, 26px); display: flex; align-items: center; gap: 8px; }
+  .story h3 .sp { margin-left: auto; display: flex; gap: 6px; }
+  .story h3 button { font: inherit; font-size: 14px; font-weight: 700; border: 2px solid #5b34a8; color: #5b34a8; background: none; border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+  .story h3 button.on { background: #5b34a8; color: #fff; }
+  .story p { margin: 0 0 4px; font-size: clamp(16px, 2.4vh, 20px); line-height: 1.5; }
+  .story .tr { display: none; color: #8a6d1f; font-size: clamp(13px, 1.9vh, 16px); margin: 0 0 8px; font-style: italic; }
+  .story.ua .tr { display: block; }
+  .qpanel { flex: 1 1 340px; max-width: 520px; display: flex; flex-direction: column; align-items: center; }
+  .qpanel .bigq { font-size: clamp(19px, 3.2vh, 28px); }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Read &amp; <span class="accent">Answer</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task">Read the text and answer. <span class="ua">Прочитай текст про Макса й дай відповідь.</span></p>
+  <div class="two-col"><div class="story" id="story"></div><div class="qpanel"><span class="lvl" id="lvl"></span><div class="bigq" id="q"></div><div class="answers" id="ans"></div></div></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script src="../assets/holidays-ua.js"></script>
+<script>
+
+  const $ = id => document.getElementById(id);
+  let showUA = false, shown = null;
+  function drawStory(tx) {
+    if (shown === tx) return;
+    shown = tx;
+    $("story").innerHTML = `<h3>📖 ${tx.title}<span class="sp"><button id="say">🔊</button><button id="tr">UA</button></span></h3>` +
+      tx.en.map((s, i) => `<p>${s}</p><p class="tr">${tx.ua[i]}</p>`).join("");
+    $("story").classList.toggle("ua", showUA); $("tr").classList.toggle("on", showUA);
+    $("say").onclick = () => speak(tx.en.join(" "), .8);
+    $("tr").onclick = () => { showUA = !showUA; $("story").classList.toggle("ua", showUA); $("tr").classList.toggle("on", showUA); };
+  }
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => { shown = null; return HU_TEXTS.flatMap(tx => [
+      ...shuffle(tx.tf).map(([s, v]) => ({ tx, kind: "tf", s, v })),
+      ...tx.q.map(([s, ...a]) => ({ tx, kind: "q", s, a })),
+    ]); },
+    render(r, g) {
+      drawStory(r.tx);
+      $("lvl").textContent = r.kind === "tf" ? "TRUE or FALSE?" : "CHOOSE THE ANSWER";
+      $("q").innerHTML = r.s;
+      const opts = r.kind === "tf" ? [["True ✅", r.v], ["False ❌", !r.v]] : shuffle(r.a.map((x, k) => [x, k === 0]));
+      $("ans").className = r.kind === "tf" ? "answers two" : "answers";
+      $("ans").innerHTML = opts.map(([t], k) => `<button class="ans" data-k="${k}">${t}</button>`).join("");
+      const btns = [...$("ans").children];
+      btns.forEach((b, k) => b.onclick = () => {
+        if (g.busy) return;
+        btns.forEach(x => x.disabled = true);
+        const good = btns[opts.findIndex(o => o[1])];
+        const msg = r.kind === "tf" ? `<b>${r.v ? "True" : "False"}</b>` : `<b>${r.a[0]}</b>`;
+        if (opts[k][1]) { b.classList.add("right"); g.right(msg); }
+        else { b.classList.add("wrong"); flash(b, "shake"); good.classList.add("right"); g.wrong(`Правильно: ${msg}`); }
+      });
+    },
+  });
+
+</script>
+</body>
+</html>

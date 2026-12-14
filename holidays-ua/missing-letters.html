@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Missing Letters — Holidays in Ukraine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  main { justify-content: safe center; }
+  .sent { font-size: clamp(20px, 3.6vh, 30px); font-weight: 600; text-align: center; line-height: 2.1; max-width: 900px; }
+  .wd { display: inline-flex; gap: 4px; vertical-align: middle; margin: 0 4px; }
+  .ch, .wd input {
+    width: clamp(26px, 4.8vh, 40px); height: clamp(36px, 6.4vh, 52px);
+    display: grid; place-items: center; font: inherit; font-size: clamp(20px, 3.6vh, 30px); font-weight: 800; text-align: center;
+    border-radius: 9px; border: 2px solid var(--card-edge);
+    background: linear-gradient(180deg, var(--card-top), var(--card)); color: var(--text); padding: 0;
+  }
+  .ch.p { border-color: transparent; background: none; width: 10px; }
+  .wd input { border-color: var(--yellow); color: var(--yellow); outline: none; caret-color: var(--yellow); }
+  .wd input:focus { box-shadow: 0 0 0 3px #ffc93c55; }
+  .wd input.right { border-color: var(--green); color: var(--green); background: #3ddc8422; }
+  .wd input.wrong { border-color: var(--red); color: var(--red); background: #ff5a5f22; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Missing <span class="accent">Letters</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task">Type the missing letters. <span class="ua">Впиши пропущені букви в реченні про Макса.</span></p>
+  <span class="lvl" id="lvl"></span>
+  <div class="ua-line" id="ua"></div>
+  <div class="sent" id="sent"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script src="../assets/holidays-ua.js"></script>
+<script>
+
+  const sentEl = document.getElementById("sent");
+  const letters = w => [...w].filter(c => /[a-z]/i.test(c)).length;
+  // 15 sentences, 1 missing letter at first and up to 5 at the end
+  const LEVELS = [1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5];
+  function makeRounds() {
+    const left = shuffle(HU_MAX), out = [];
+    [...LEVELS].reverse().forEach(n => {
+      const k = left.findIndex(x => letters(x.w) > n);
+      out.unshift({ ...left.splice(k, 1)[0], n });
+    });
+    return out;
+  }
+  heartsGame({
+    hearts: 5,
+    makeRounds,
+    render(r, g) {
+      document.getElementById("lvl").textContent = `LEVEL ${r.n} · ${r.n === 1 ? "1 буква" : r.n + " букви"}`;
+      document.getElementById("ua").textContent = r.ua;
+      const at = r.s.indexOf(r.w);
+      const idx = [...r.w].map((c, i) => /[a-z]/i.test(c) ? i : -1).filter(i => i >= 0);
+      const hide = new Set(sample(idx, r.n));
+      const box = [...r.w].map((c, i) => c === " " ? `<span class="ch p"></span>`
+        : hide.has(i) ? `<input data-c="${c.toLowerCase()}" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="missing letter">`
+        : `<span class="ch">${c}</span>`).join("");
+      sentEl.innerHTML = `${r.s.slice(0, at)}<span class="wd">${box}</span>${r.s.slice(at + r.w.length)}`;
+      const inputs = [...sentEl.querySelectorAll("input")];
+      inputs[0].focus();
+      inputs.forEach((inp, k) => {
+        inp.addEventListener("keydown", e => { if (e.key === "Backspace" && !inp.value && k) inputs[k - 1].focus(); });
+        inp.addEventListener("input", () => {
+          const v = inp.value.trim();
+          if (!/^[a-zA-Z]$/.test(v)) { inp.value = ""; return; }
+          const empty = inputs.find(x => !x.value);
+          if (empty) { empty.focus(); return; }
+          if (g.busy) return;
+          inputs.forEach(x => x.readOnly = true);
+          const msg = `<b>${r.s}</b>`;
+          const bad = inputs.filter(x => x.value.toLowerCase() !== x.dataset.c);
+          if (!bad.length) { inputs.forEach(x => { x.classList.add("right"); flash(x, "pop"); }); g.right(msg, r.s); }
+          else {
+            bad.forEach(x => { x.classList.add("wrong"); flash(x, "shake"); });
+            g.wrong(`Правильно: ${msg}`, r.s);
+            setTimeout(() => bad.forEach(x => { x.value = x.dataset.c; x.classList.replace("wrong", "right"); }), 700);
+          }
+        });
+      });
+    },
+  });
+
+</script>
+</body>
+</html>

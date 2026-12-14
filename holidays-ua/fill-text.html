@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fill the Text — Holidays in Ukraine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  main { justify-content: safe center; }
+  .two-col { display: flex; flex-wrap: wrap; gap: clamp(12px, 2.4vw, 28px); width: min(1150px, 100%); align-items: flex-start; justify-content: center; }
+  .story { flex: 1 1 380px; max-width: 580px; background: #fffdf5; color: #2a2140; border-radius: 18px; padding: clamp(12px, 2vh, 20px) clamp(14px, 2vw, 24px);
+    border: 4px solid var(--yellow); box-shadow: 0 10px 26px #0006; user-select: text; }
+  .story h3 { margin: 0 0 6px; color: #5b34a8; font-size: clamp(20px, 3vh, 26px); display: flex; align-items: center; gap: 8px; }
+  .story h3 .sp { margin-left: auto; display: flex; gap: 6px; }
+  .story h3 button { font: inherit; font-size: 14px; font-weight: 700; border: 2px solid #5b34a8; color: #5b34a8; background: none; border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+  .story h3 button.on { background: #5b34a8; color: #fff; }
+  .story p { margin: 0 0 4px; font-size: clamp(16px, 2.4vh, 20px); line-height: 1.5; }
+  .story .tr { display: none; color: #8a6d1f; font-size: clamp(13px, 1.9vh, 16px); margin: 0 0 8px; font-style: italic; }
+  .story.ua .tr { display: block; }
+  .qpanel { flex: 1 1 340px; max-width: 520px; display: flex; flex-direction: column; align-items: center; }
+  .story p { font-size: clamp(17px, 2.8vh, 23px); line-height: 1.9; }
+  .gap { display: inline-block; min-width: 90px; padding: 0 8px; border-bottom: 3px dashed #b9a6e6; text-align: center; font-weight: 800; color: #b9a6e6; line-height: 1.3; }
+  .gap.cur { border-color: #c2418c; background: #c2418c18; border-radius: 6px 6px 0 0; color: #c2418c; animation: pop 1.2s infinite; }
+  .gap.done { border-bottom: 3px solid #23a35a; color: #23a35a; }
+  .story .tr { margin-top: 8px; }
+  .tiles { margin-top: 14px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Fill the <span class="accent">Text</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task">Fill the gaps. <span class="ua">Натискай слова по черзі, щоб заповнити пропуски.</span></p>
+  <div class="story" id="story" style="flex:none; width:min(760px,100%); max-width:none"></div>
+  <div class="tiles words" id="bank"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script src="../assets/holidays-ua.js"></script>
+<script>
+
+  const $ = id => document.getElementById(id);
+  heartsGame({
+    hearts: 5,
+    makeRounds: () => shuffle(HU_GAPS),
+    render(tx, g) {
+      const parts = tx.t.split(/\[([^\]]+)\]/);   // even = text, odd = gap
+      const ans = parts.filter((_, i) => i % 2);
+      let cur = 0;
+      $("story").className = "story";
+      $("story").innerHTML = `<h3>📖 ${tx.title}<span class="sp"><button id="say">🔊</button></span></h3><p>${parts.map((p, i) =>
+        i % 2 ? `<span class="gap" data-k="${(i - 1) / 2}">?</span>` : p).join("")}</p><p class="tr">${tx.ua}</p>`;
+      $("say").onclick = () => speak(parts.join(""), .8);
+      const gaps = [...$("story").querySelectorAll(".gap")];
+      const lower = ans.map(a => a.toLowerCase());
+      const extra = sample(HU_BANK_EXTRA.filter(x => !lower.includes(x)), 2);
+      $("bank").innerHTML = shuffle([...ans, ...extra]).map(w => `<button class="tile" data-w="${w}">${w}</button>`).join("");
+      gaps[0].classList.add("cur");
+      $("bank").querySelectorAll(".tile").forEach(b => b.onclick = () => {
+        if (g.busy || b.classList.contains("used") || cur >= ans.length) return;
+        if (b.dataset.w === ans[cur]) {
+          b.classList.add("used");
+          gaps[cur].textContent = ans[cur]; gaps[cur].classList.replace("cur", "done");
+          g.right(`<b>${ans[cur]}</b>`, ans[cur], { stay: true });
+          if (++cur < ans.length) gaps[cur].classList.add("cur");
+          else { $("story").classList.add("ua"); speak(parts.join(""), .8); g.done(4500); }
+        } else {
+          flash(b, "shake"); b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 450);
+          g.wrong("Це слово не підходить сюди 🙂", null, { stay: true });
+        }
+      });
+    },
+  });
+
+</script>
+</body>
+</html>

@@ -85,6 +85,13 @@ unit7/                   — блок «Unit 7: Daily Activities + Telling the T
   clock-match.html      — з'єднай годинники з фразами
   clock-rush.html       — 60 секунд: фраза → знайди годинник (помилка −5 с, рекорд)
   max-day.html          — що робить Макс і о котрій: збери і напиши речення
+holidays-ua/             — блок «Holidays in Ukraine» (5 клас): 14 слів з дошки (public, stay, visit, relative, also, wear, independence, celebrate, together, each other, hold, square, hard, care) + похідні (public holiday, Independence Day, independent, celebration, visitor, careful, take care of, hold hands, stay at home). Дані, речення й тексти про Макса — assets/holidays-ua.js; годинник — з assets/unit7.js
+  match.html            — з'єднай слова з перекладом: усі 14 одразу на екрані, потім похідні, потім навпаки
+  card-battle.html      — кинь карту з колоди й переклади (EN → UA і UA → EN); правильно +1 тобі, помилка або 10 с минули +1 комп'ютеру; 20 карт
+  missing-letters.html  — речення про Макса з перекладом: впиши пропущені букви (від 1 до 5, рівні ростуть)
+  read.html             — 2 тексти про Макса (День Незалежності, Різдво): True / False + вибери відповідь; кнопки 🔊 і UA
+  fill-text.html        — тексти з пропусками: натискай слова по черзі
+  max-clock.html        — прочитай, що Макс робить на свято («At quarter past eight …») і з'єднай годинник / 8:15 з дією
 words/
   picture-match.html    — з'єднай картинку зі словом
   colours.html          — знайди колір
