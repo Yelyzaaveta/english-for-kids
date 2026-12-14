@@ -53,7 +53,7 @@
 </header>
 
 <main>
-  <p class="task" id="task">Throw a card and translate the word! <span class="ua">Кинь карту й переклади. Правильно — +1 тобі, помилка — +1 комп'ютеру.</span></p>
+  <p class="task" id="task">Throw a card and translate the word! <span class="ua">Кинь карту й переклади (на ✍️-картах — напиши англійською). Правильно — +1 тобі, помилка — +1 комп'ютеру.</span></p>
   <div class="scores"><div class="pl you" id="py">🧒 You <b id="sy">0</b></div><span class="vs">:</span><div class="pl cpu" id="pc"><b id="sc">0</b> Computer 🤖</div></div>
   <div class="table"><button class="deck hint" id="deck" aria-label="throw a card"><span class="back" id="left"></span></button><div class="spot" id="spot"></div></div>
   <div class="timebar"><div id="bar"></div></div>
@@ -71,7 +71,7 @@
 <script src="../assets/holidays-ua.js"></script>
 <script>
 
-  const DECK_SIZE = 20, TIME = 10;
+  const DECK_SIZE = 20, TIME = 7, TIME_TYPE = 20;   // seconds to choose / to write
   const $ = id => document.getElementById(id);
   let deck, you, cpu, card, locked, timer, t0;
   function hud() {
@@ -82,8 +82,8 @@
   function start() {
     clearInterval(timer);
     document.querySelector(".result")?.classList.remove("show");
-    // half the cards English -> Ukrainian, half Ukrainian -> English
-    deck = shuffle(rounds(HU_WORDS, DECK_SIZE).map((w, i) => ({ w, dir: i % 2 ? "ua" : "en" })));
+    // 8 cards English -> Ukrainian, 6 Ukrainian -> English (choose), 6 Ukrainian -> English you must WRITE
+    deck = shuffle(rounds(HU_WORDS, DECK_SIZE).map((w, i) => ({ w, dir: i < 8 ? "en" : "ua", type: i >= 14 })));
     you = 0; cpu = 0; card = null; locked = true;
     $("spot").innerHTML = ""; $("ans").innerHTML = ""; $("bar").style.width = "100%";
     $("explain").innerHTML = "&nbsp;"; $("deck").classList.add("hint");
@@ -93,30 +93,45 @@
     if (card || !deck.length) return;
     $("deck").classList.remove("hint");
     card = deck.pop(); locked = false; hud();
-    const { w, dir } = card, from = dir === "en" ? "en" : "ua", to = dir === "en" ? "ua" : "en";
-    $("spot").innerHTML = `<div class="card in"><span class="dir">${dir === "en" ? "EN → UA" : "UA → EN"}</span><span class="w">${w[from]}</span></div>`;
+    const { w, dir, type } = card, from = dir === "en" ? "en" : "ua", to = dir === "en" ? "ua" : "en";
+    $("spot").innerHTML = `<div class="card in"><span class="dir">${type ? "✍️ WRITE IN ENGLISH" : dir === "en" ? "EN → UA" : "UA → EN"}</span><span class="w">${w[from]}</span></div>`;
     if (dir === "en") speak(w.en);
     $("explain").innerHTML = "&nbsp;";
+    let limit = TIME;
+    if (type) {
+      limit = TIME_TYPE;
+      $("ans").className = "";
+      $("ans").innerHTML = `<div class="typerow"><input class="typein wide" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="English…"><button class="btn green" id="ok">OK</button></div>`;
+      const inp = $("inp"), go = () => { if (inp.value.trim()) { inp.readOnly = true; const ok = u7norm(inp.value) === u7norm(w.en); inp.classList.add(ok ? "right" : "wrong"); answer(ok, null, null); } };
+      inp.focus(); $("ok").onclick = go;
+      inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") go(); });
+      runTimer(limit, () => { inp.readOnly = true; answer(false, null, null, true); });
+      return;
+    }
+    $("ans").className = "answers two";
     let pool = HU_WORDS.filter(x => x !== w && x.k === w.k);
     const opts = shuffle([w, ...sample(pool, 3)]);
     $("ans").innerHTML = opts.map((o, k) => `<button class="ans" data-k="${k}">${o[to]}</button>`).join("");
     const btns = [...$("ans").children];
     btns.forEach((b, k) => b.onclick = () => answer(opts[k] === w, b, btns[opts.indexOf(w)]));
+    runTimer(limit, () => answer(false, null, btns[opts.indexOf(w)], true));
+  }
+  function runTimer(limit, onEnd) {
     t0 = Date.now(); clearInterval(timer);
     timer = setInterval(() => {
-      const left = TIME - (Date.now() - t0) / 1000;
-      $("bar").style.width = Math.max(0, left / TIME * 100) + "%";
-      if (left <= 0) answer(false, null, btns[opts.indexOf(w)], true);
+      const left = limit - (Date.now() - t0) / 1000;
+      $("bar").style.width = Math.max(0, left / limit * 100) + "%";
+      if (left <= 0) onEnd();
     }, 100);
   }
   function answer(ok, b, rightBtn, late) {
     if (locked) return;
     locked = true; clearInterval(timer);
-    [...$("ans").children].forEach(x => x.disabled = true);
+    $("ans").querySelectorAll("button").forEach(x => x.disabled = true);
     const { w } = card, msg = `<b>${w.en}</b> — ${w.ua}`;
-    if (ok) { you++; b.classList.add("right"); flash($("py"), "bump"); $("explain").innerHTML = `<span class="ok">✅ +1 тобі! ${msg}</span>`; }
+    if (ok) { you++; b?.classList.add("right"); flash($("py"), "bump"); $("explain").innerHTML = `<span class="ok">✅ +1 тобі! ${msg}</span>`; }
     else {
-      cpu++; b?.classList.add("wrong"); if (b) flash(b, "shake"); rightBtn.classList.add("right"); flash($("pc"), "bump");
+      cpu++; b?.classList.add("wrong"); if (b) flash(b, "shake"); rightBtn?.classList.add("right"); flash($("pc"), "bump");
       $("explain").innerHTML = `<span class="bad">${late ? "⏰ Час вийшов!" : "❌"}</span> +1 комп'ютеру. Правильно: ${msg}`;
     }
     speak(w.en); hud();

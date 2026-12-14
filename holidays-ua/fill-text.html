@@ -57,7 +57,7 @@
 
   const $ = id => document.getElementById(id);
   heartsGame({
-    hearts: 5,
+    hearts: 4,
     makeRounds: () => shuffle(HU_GAPS),
     render(tx, g) {
       const parts = tx.t.split(/\[([^\]]+)\]/);   // even = text, odd = gap
@@ -69,7 +69,9 @@
       $("say").onclick = () => speak(parts.join(""), .8);
       const gaps = [...$("story").querySelectorAll(".gap")];
       const lower = ans.map(a => a.toLowerCase());
-      const extra = sample(HU_BANK_EXTRA.filter(x => !lower.includes(x)), 2);
+      // traps: other forms of the same words (visit / visits / visitor) + 2 random words
+      const forms = ans.flatMap(a => HU_FORMS.find(f => f.includes(a.toLowerCase())) || []);
+      const extra = [...new Set([...sample(forms.filter(x => !lower.includes(x.toLowerCase())), 3), ...sample(HU_BANK_EXTRA.filter(x => !lower.includes(x)), 2)])];
       $("bank").innerHTML = shuffle([...ans, ...extra]).map(w => `<button class="tile" data-w="${w}">${w}</button>`).join("");
       gaps[0].classList.add("cur");
       $("bank").querySelectorAll(".tile").forEach(b => b.onclick = () => {

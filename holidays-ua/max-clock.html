@@ -28,7 +28,7 @@
   #board { width: 100%; }
   .qpanel { max-width: 600px; flex-basis: 420px; }
   .qpanel .match { grid-template-columns: minmax(0, .55fr) minmax(0, 1.45fr); gap: clamp(20px, 5vw, 50px); }
-  .mi.pic-item svg.clock { height: min(9vh, 18vw); }
+  .mi.pic-item svg.clock { height: min(8vh, 16vw); }
   .qpanel .match .col { gap: clamp(5px, 1vh, 10px); }
   .mi { font-size: clamp(14px, 2.2vh, 18px); }
   .mi.dig { font-size: clamp(22px, 3.6vh, 30px); font-weight: 800; color: var(--yellow); font-variant-numeric: tabular-nums; }
@@ -61,8 +61,8 @@
   // 4 holidays of Max: read when he does what, then match the time and the action
   const KINDS = ["clock", "digital", "clock", "digital"];
   heartsGame({
-    hearts: 5,
-    makeRounds: () => KINDS.map(kind => ({ kind, plan: huDayPlan(5) })),
+    hearts: 4,
+    makeRounds: () => KINDS.map(kind => ({ kind, plan: huDayPlan(6) })),
     render({ kind, plan }, g) {
       $("task").innerHTML = kind === "clock"
         ? `Read about Max's holiday. Match the clock and the action. <span class="ua">Прочитай і з'єднай годинник з тим, що робить Макс.</span>`

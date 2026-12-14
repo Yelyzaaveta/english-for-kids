@@ -146,6 +146,13 @@ const HU_GAPS = [
     ua: "Україна — незалежна країна. Святкування Дня Незалежності — у серпні. До Києва приїжджає багато відвідувачів. Вони відвідують музеї та парки.",
   },
 ];
+// forms of one word: the other forms are traps in "Fill the Text"
+const HU_FORMS = [
+  ["visit", "visits", "visitor", "visitors"], ["stay", "stays"], ["wear", "wears"], ["hold", "holds"],
+  ["celebrate", "celebrates", "celebration"], ["independence", "independent"],
+  ["care", "careful"], ["relative", "relatives"], ["public"], ["square", "squares"], ["hard"], ["together"], ["also", "too"],
+  ["each other", "other"],
+];
 // words that may appear in the word bank as extra (wrong) choices
 const HU_BANK_EXTRA = ["also", "hard", "hold", "square", "stay", "wear", "visit", "together", "care", "public", "celebrate"];
 
@@ -167,7 +174,7 @@ function huDayPlan(n) {
   for (;;) {
     const idx = sample(HU_DAY.map((_, i) => i), n).sort((a, b) => a - b);
     const plan = idx.map(i => {
-      const d = HU_DAY[i], m = pick(Math.random() < .5 ? TOPIC_MIN : ALL_MIN);
+      const d = HU_DAY[i], m = pick(Math.random() < .3 ? TOPIC_MIN : ALL_MIN);
       // "to" times belong to the hour before: "quarter to eight" = 7:45
       return { en: d[0], ua: d[1], t: m > 30 ? { h: ((d[2] + 10) % 12) + 1, m } : { h: d[2], m } };
     });

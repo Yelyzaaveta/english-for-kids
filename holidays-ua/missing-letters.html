@@ -54,8 +54,8 @@
 
   const sentEl = document.getElementById("sent");
   const letters = w => [...w].filter(c => /[a-z]/i.test(c)).length;
-  // 15 sentences, 1 missing letter at first and up to 5 at the end
-  const LEVELS = [1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5];
+  // 15 sentences, 2 missing letters at first and up to 5 at the end
+  const LEVELS = [2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5];
   function makeRounds() {
     const left = shuffle(HU_MAX), out = [];
     [...LEVELS].reverse().forEach(n => {
@@ -65,10 +65,10 @@
     return out;
   }
   heartsGame({
-    hearts: 5,
+    hearts: 4,
     makeRounds,
     render(r, g) {
-      document.getElementById("lvl").textContent = `LEVEL ${r.n} · ${r.n === 1 ? "1 буква" : r.n + " букви"}`;
+      document.getElementById("lvl").textContent = `LEVEL ${r.n} · ${r.n} ${r.n === 5 ? "букв" : "букви"}`;
       document.getElementById("ua").textContent = r.ua;
       const at = r.s.indexOf(r.w);
       const idx = [...r.w].map((c, i) => /[a-z]/i.test(c) ? i : -1).filter(i => i >= 0);

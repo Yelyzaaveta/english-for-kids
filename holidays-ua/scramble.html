@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scrambled Words — Holidays in Ukraine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  main { justify-content: safe center; }
+  .letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin: 8px 0 14px; }
+  .grp { display: flex; gap: 6px; }
+  .lt { width: clamp(40px, 7vh, 58px); height: clamp(46px, 8vh, 64px); display: grid; place-items: center; border-radius: 12px;
+    font-size: clamp(24px, 4.6vh, 38px); font-weight: 800; color: #2f1a63; background: #fffdf5; border: 3px solid var(--yellow);
+    box-shadow: 0 4px 0 #c99a1a; animation: pop .4s; }
+  .lt:nth-child(odd) { transform: rotate(-4deg); } .lt:nth-child(even) { transform: rotate(3deg); }
+  .hint { font: inherit; font-size: 15px; font-weight: 700; border: 2px solid var(--yellow); color: var(--yellow); background: none; border-radius: 99px; padding: 4px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Scrambled <span class="accent">Words</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task">What's the word? <span class="ua">Букви переплутались. Напиши, що це за слово.</span></p>
+  <span class="lvl" id="lvl"></span>
+  <div class="ua-line" id="ua"></div>
+  <div class="letters" id="letters"></div>
+  <div class="typerow"><input class="typein wide" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word…"><button class="btn green" id="ok">OK</button></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script src="../assets/holidays-ua.js"></script>
+<script>
+
+  const $ = id => document.getElementById(id);
+  const mix = w => { let m; do { m = shuffle([...w]); } while (w.length > 1 && m.join("") === w); return m; };
+  let cur, g0;
+  // level 1: with the translation; level 2: no translation, only a hint button
+  heartsGame({
+    hearts: 4,
+    makeRounds: () => shuffle(HU_WORDS).slice(0, 16).map((w, i) => ({ w, lvl: i < 7 ? 1 : 2 })),
+    render(r, g) {
+      cur = r; g0 = g;
+      $("lvl").textContent = r.lvl === 1 ? "LEVEL 1 · з перекладом" : "LEVEL 2 · без перекладу";
+      $("ua").innerHTML = r.lvl === 1 ? r.w.ua : `<button class="hint" id="hint">💡 переклад</button>`;
+      if (r.lvl === 2) $("hint").onclick = () => { $("ua").textContent = r.w.ua; };
+      $("letters").innerHTML = r.w.en.toLowerCase().split(" ").map(part =>
+        `<span class="grp">${mix(part).map(c => `<span class="lt">${c}</span>`).join("")}</span>`).join("");
+      const inp = $("inp");
+      inp.value = ""; inp.readOnly = false; inp.className = "typein wide"; inp.focus();
+    },
+  });
+  function check() {
+    const inp = $("inp");
+    if (g0.busy || inp.readOnly || !inp.value.trim()) return;
+    inp.readOnly = true;
+    const w = cur.w, msg = `<b>${w.en}</b> — ${w.ua}`;
+    if (u7norm(inp.value) === u7norm(w.en)) { inp.classList.add("right"); g0.right(msg, w.en); }
+    else { inp.classList.add("wrong"); flash(inp, "shake"); g0.wrong(`Правильно: ${msg}`, w.en); }
+  }
+  $("ok").onclick = check;
+  $("inp").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+
+</script>
+</body>
+</html>

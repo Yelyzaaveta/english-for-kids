@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build the Sentence — Holidays in Ukraine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/house.css">
+<link rel="stylesheet" href="../assets/unit7.css">
+<style>
+  main { justify-content: safe center; }
+  .slots.words { width: min(900px, 100%); }
+  .tiles.words { width: min(900px, 100%); }
+  .slots.words .slot { min-width: 60px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="Home"></a>
+  <h1>Build the <span class="accent">Sentence</span></h1>
+</header>
+
+<main>
+  <div id="hud"></div>
+  <p class="task" id="task">Build the sentence about Max. <span class="ua">Збери речення з перемішаних слів. Є зайві слова!</span></p>
+  <span class="lvl" id="lvl"></span>
+  <div class="ua-line" id="ua"></div>
+  <div class="slots words" id="slots"></div>
+  <div class="tiles words" id="tiles"></div>
+  <div class="explain" id="explain"></div>
+</main>
+
+<footer>
+  <button class="btn ghost" id="restart" data-icon="reset">Restart</button>
+</footer>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/house.js"></script>
+<script src="../assets/unit7.js"></script>
+<script src="../assets/holidays-ua.js"></script>
+<script>
+
+  const $ = id => document.getElementById(id);
+  const KEEP = ["Max", "Max's", "Ukraine", "Independence", "Granny", "English", "New", "Year", "Lviv"];
+  // level 1: 2 extra words; level 2: 4 extra words that look almost right (visits / visit, celebrate / celebrates)
+  const EXTRA = ["is", "are", "on", "at", "in", "his", "her", "do", "does", "a", "the", "to"];
+  function traps(words, n) {
+    const low = words.map(w => w.replace(/[.,!]/g, "").toLowerCase());
+    const forms = low.flatMap(w => (HU_FORMS.find(f => f.includes(w)) || []).filter(x => x !== w));
+    const pool = [...new Set([...shuffle(forms), ...shuffle(EXTRA)])].filter(x => !low.includes(x) && !x.includes(" "));
+    return pool.slice(0, n);
+  }
+  heartsGame({
+    hearts: 4,
+    makeRounds: () => sample(HU_MAX, 12).map((r, i) => ({ ...r, lvl: i < 5 ? 1 : 2 })),
+    render(r, g) {
+      $("lvl").textContent = r.lvl === 1 ? "LEVEL 1 · 2 зайві слова" : "LEVEL 2 · 4 зайві слова";
+      $("ua").textContent = r.ua;
+      const words = r.s.split(" ");
+      const show = words.map((w, i) => i === 0 && !KEEP.includes(w) ? w[0].toLowerCase() + w.slice(1) : w);
+      let tiles;
+      do { tiles = shuffle([...show, ...traps(words, r.lvl === 1 ? 2 : 4)]); } while (tiles.slice(0, show.length).join(" ") === show.join(" "));
+      $("slots").innerHTML = words.map(() => `<span class="slot"></span>`).join("");
+      $("tiles").innerHTML = tiles.map(w => `<button class="tile">${w}</button>`).join("");
+      const slots = [...$("slots").children];
+      let pos = 0, bad = false;
+      [...$("tiles").children].forEach(b => b.onclick = () => {
+        if (g.busy || b.classList.contains("used")) return;
+        if (b.textContent === show[pos]) {
+          b.classList.add("used");
+          slots[pos].textContent = words[pos]; slots[pos].classList.add("on");
+          if (++pos === words.length) {
+            if (bad) { $("explain").innerHTML = `<span class="ok">✅ ${r.s}</span>`; speak(r.s); g.done(2000); }
+            else g.right(r.s, r.s);
+          }
+        } else {
+          flash(b, "shake"); b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 450);
+          if (!bad) { bad = true; g.wrong("Не те слово. Шукай далі 🙂", null, { stay: true }); }
+        }
+      });
+    },
+  });
+
+</script>
+</body>
+</html>

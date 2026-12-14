@@ -47,7 +47,7 @@
     { list: HU_BOARD, flip: true, t: `Now the other way round. <span class="ua">Тепер навпаки: українською зліва.</span>` },
   ];
   heartsGame({
-    hearts: 6,
+    hearts: 4,
     makeRounds: () => ROUNDS.map(r => ({ ...r, list: shuffle(r.list) })),
     render(r, g) {
       document.getElementById("task").innerHTML = r.t;
